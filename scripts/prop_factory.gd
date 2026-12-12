@@ -68,6 +68,39 @@ static func make_tile_grid(area_size: Vector2, tile_size: float, seed: int = 1) 
 	return tool.commit()
 
 
+static func make_wall_tile_grid(area_size: Vector2, tile_size: float, seed: int = 1) -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half_width: float = area_size.x * 0.5
+	var half_height: float = area_size.y * 0.5
+	var column_count: int = int(ceil(area_size.x / tile_size))
+	var row_count: int = int(ceil(area_size.y / tile_size))
+	var grout_gap: float = 0.025
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	for column: int in range(column_count):
+		for row: int in range(row_count):
+			var x0: float = -half_width + float(column) * tile_size + grout_gap * 0.5
+			var y0: float = -half_height + float(row) * tile_size + grout_gap * 0.5
+			var x1: float = minf(x0 + tile_size - grout_gap, half_width)
+			var y1: float = minf(y0 + tile_size - grout_gap, half_height)
+			x0 = maxf(x0, -half_width)
+			y0 = maxf(y0, -half_height)
+			if x1 <= x0 or y1 <= y0:
+				continue
+			var tint: float = rng.randf_range(0.82, 1.08)
+			var variation: Color = Color(
+				tint, tint * rng.randf_range(0.97, 1.05), tint * rng.randf_range(0.94, 1.08), 1.0
+			)
+			var a: Vector3 = Vector3(x0, y0, 0.0)
+			var b: Vector3 = Vector3(x0, y1, 0.0)
+			var c: Vector3 = Vector3(x1, y1, 0.0)
+			var d: Vector3 = Vector3(x1, y0, 0.0)
+			var uv_scale: Vector2 = Vector2((x1 - x0) / tile_size, (y1 - y0) / tile_size)
+			_add_colored_quad(tool, a, b, c, d, Vector3.FORWARD, variation, uv_scale)
+	return tool.commit()
+
+
 static func make_pipe_run(
 	points: PackedVector3Array,
 	radius: float,
@@ -154,7 +187,7 @@ static func combine_mesh_children(parent: Node3D) -> void:
 				surface_entry = surfaces_by_material[material_key]
 			else:
 				var surface_tool: SurfaceTool = SurfaceTool.new()
-				surface_tool.begin(mesh_instance.mesh.surface_get_primitive_type(surface_index))
+				surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 				surface_entry = {"tool": surface_tool, "material": surface_material}
 				surfaces_by_material[material_key] = surface_entry
 			var target_tool: SurfaceTool = surface_entry["tool"] as SurfaceTool
@@ -653,107 +686,630 @@ static func make_iv_stand() -> Node3D:
 	return root
 
 
-static func make_triage_tent() -> Node3D:
+static func make_triage_tent(
+	length: float = 6.0, width: float = 4.5, height: float = 2.8
+) -> Node3D:
 	var root: Node3D = Node3D.new()
-	root.name = "TemporaryMedicalTriageTent_CanvasFrame"
+	root.name = "OpenSidedFieldMedicalCanopy_6x4_5x2_8"
 	var steel: Material = Materials.rusted_metal()
+	var dark_steel: Material = Materials.dark_steel()
 	var canvas: Material = Materials.medical_canvas()
-	var half_width: float = 1.02
-	var half_depth: float = 1.34
-	var eave_y: float = 1.52
-	var ridge_y: float = 2.24
-	for z_end: float in [-half_depth, half_depth]:
+	var half_length: float = maxf(length, 2.0) * 0.5
+	var half_width: float = maxf(width, 2.0) * 0.5
+	var eave_y: float = maxf(height, 2.2)
+
+	for post_x: float in [-half_length, 0.0, half_length]:
 		for side: float in [-1.0, 1.0]:
+			var post_z: float = side * half_width
 			_add_tube_between(
-				root,
-				Vector3(side * half_width, 0.0, z_end),
-				Vector3(side * half_width, eave_y, z_end),
-				0.028,
-				steel
+				root, Vector3(post_x, 0.04, post_z), Vector3(post_x, eave_y, post_z), 0.044, steel
 			)
-			_add_tube_between(
+			box_piece(
 				root,
-				Vector3(side * half_width, eave_y, z_end),
-				Vector3(0.0, ridge_y, z_end),
-				0.032,
-				steel
+				Vector3(0.20, 0.075, 0.20),
+				Vector3(post_x, 0.04, post_z),
+				dark_steel,
+				Vector3.ZERO,
+				false,
+				"CanopyBoltedFootPlate"
 			)
+
+	for side: float in [-1.0, 1.0]:
+		var rail_z: float = side * half_width
 		_add_tube_between(
 			root,
-			Vector3(-half_width, eave_y, z_end),
-			Vector3(half_width, eave_y, z_end),
-			0.026,
+			Vector3(-half_length, eave_y, rail_z),
+			Vector3(half_length, eave_y, rail_z),
+			0.038,
 			steel
 		)
-	_add_tube_between(
-		root, Vector3(0.0, ridge_y, -half_depth), Vector3(0.0, ridge_y, half_depth), 0.034, steel
-	)
-	for side: float in [-1.0, 1.0]:
+	for cross_x: float in [-half_length, 0.0, half_length]:
 		_add_tube_between(
 			root,
-			Vector3(side * half_width, eave_y, -half_depth),
-			Vector3(side * half_width, eave_y, half_depth),
-			0.026,
+			Vector3(cross_x, eave_y, -half_width),
+			Vector3(cross_x, eave_y, half_width),
+			0.034,
 			steel
 		)
 
 	var canvas_tool: SurfaceTool = SurfaceTool.new()
 	canvas_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var left_roof_a: Vector3 = Vector3(-half_width, eave_y, -half_depth)
-	var left_roof_b: Vector3 = Vector3(0.0, ridge_y, -half_depth)
-	var left_roof_c: Vector3 = Vector3(0.0, ridge_y, half_depth)
-	var left_roof_d: Vector3 = Vector3(-half_width, eave_y, half_depth)
-	_add_quad(canvas_tool, left_roof_a, left_roof_b, left_roof_c, left_roof_d, Vector3.UP)
-	var right_roof_a: Vector3 = Vector3(0.0, ridge_y, -half_depth)
-	var right_roof_b: Vector3 = Vector3(half_width, eave_y, -half_depth)
-	var right_roof_c: Vector3 = Vector3(half_width, eave_y, half_depth)
-	var right_roof_d: Vector3 = Vector3(0.0, ridge_y, half_depth)
-	_add_quad(canvas_tool, right_roof_a, right_roof_b, right_roof_c, right_roof_d, Vector3.UP)
-	var side_a: Vector3 = Vector3(-half_width, 0.03, -half_depth)
-	var side_b: Vector3 = Vector3(-half_width, eave_y, -half_depth)
-	var side_c: Vector3 = Vector3(-half_width, eave_y, half_depth)
-	var side_d: Vector3 = Vector3(-half_width, 0.03, half_depth)
-	_add_quad(canvas_tool, side_a, side_b, side_c, side_d, Vector3.RIGHT)
-	var opposite_a: Vector3 = Vector3(half_width, 0.03, half_depth)
-	var opposite_b: Vector3 = Vector3(half_width, eave_y, half_depth)
-	var opposite_c: Vector3 = Vector3(half_width, eave_y, -half_depth)
-	var opposite_d: Vector3 = Vector3(half_width, 0.03, -half_depth)
-	_add_quad(canvas_tool, opposite_a, opposite_b, opposite_c, opposite_d, Vector3.LEFT)
-	var back_left: Vector3 = Vector3(-half_width, 0.02, -half_depth)
-	var back_right: Vector3 = Vector3(half_width, 0.02, -half_depth)
-	var back_peak: Vector3 = Vector3(0.0, ridge_y, -half_depth)
-	_add_triangle(canvas_tool, back_left, back_peak, back_right, Vector3.FORWARD)
-	for front_side: float in [-1.0, 1.0]:
-		var front_bottom_outer: Vector3 = Vector3(front_side * half_width, 0.02, half_depth)
-		var front_eave: Vector3 = Vector3(front_side * half_width, eave_y, half_depth)
-		var front_peak: Vector3 = Vector3(0.0, ridge_y, half_depth)
-		var front_inner_bottom: Vector3 = Vector3(front_side * 0.42, 0.02, half_depth)
-		var front_inner_eave: Vector3 = Vector3(front_side * 0.42, eave_y, half_depth)
-		_add_quad(
-			canvas_tool,
-			front_bottom_outer,
-			front_eave,
-			front_inner_eave,
-			front_inner_bottom,
-			Vector3.BACK
-		)
-		_add_triangle(canvas_tool, front_inner_eave, front_peak, front_eave, Vector3.BACK)
+	var length_segments: int = 18
+	var width_segments: int = 12
+	for length_index: int in range(length_segments):
+		var u0: float = float(length_index) / float(length_segments)
+		var u1: float = float(length_index + 1) / float(length_segments)
+		for width_index: int in range(width_segments):
+			var v0: float = float(width_index) / float(width_segments)
+			var v1: float = float(width_index + 1) / float(width_segments)
+			var p00: Vector3 = _canopy_point(u0, v0, half_length, half_width, eave_y)
+			var p10: Vector3 = _canopy_point(u1, v0, half_length, half_width, eave_y)
+			var p11: Vector3 = _canopy_point(u1, v1, half_length, half_width, eave_y)
+			var p01: Vector3 = _canopy_point(u0, v1, half_length, half_width, eave_y)
+			_add_triangle(
+				canvas_tool,
+				p00,
+				p11,
+				p10,
+				Vector3.UP,
+				Vector2(u0, v0),
+				Vector2(u1, v1),
+				Vector2(u1, v0)
+			)
+			_add_triangle(
+				canvas_tool,
+				p00,
+				p01,
+				p11,
+				Vector3.UP,
+				Vector2(u0, v0),
+				Vector2(u0, v1),
+				Vector2(u1, v1)
+			)
 	var canvas_mesh: MeshInstance3D = MeshInstance3D.new()
-	canvas_mesh.name = "StainedCanvasRoofAndPrivacyCurtains"
+	canvas_mesh.name = "SaggingWeatherStainedCanvasRoof_NoSideCurtains"
 	canvas_mesh.mesh = canvas_tool.commit()
 	canvas_mesh.material_override = canvas
 	canvas_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(canvas_mesh)
-	for tie_z: float in [-half_depth, half_depth]:
-		for tie_x: float in [-half_width, half_width]:
-			_add_tube_between(
-				root,
-				Vector3(tie_x, eave_y - 0.02, tie_z),
-				Vector3(tie_x * 0.84, eave_y - 0.20, tie_z),
-				0.018,
-				Materials.dark_steel()
+
+	for side: float in [-1.0, 1.0]:
+		var hem_z: float = side * half_width
+		_add_tube_between(
+			root,
+			Vector3(-half_length, eave_y, hem_z),
+			Vector3(half_length, eave_y, hem_z),
+			0.026,
+			dark_steel
+		)
+	for tie_x: float in [-half_length, half_length]:
+		for side: float in [-1.0, 1.0]:
+			var roof_point: Vector3 = Vector3(tie_x, eave_y - 0.04, side * half_width)
+			var ground_point: Vector3 = Vector3(
+				tie_x + signf(tie_x) * 0.24, 0.06, side * (half_width + 0.34)
 			)
+			_add_tube_between(root, roof_point, ground_point, 0.012, dark_steel)
 	combine_mesh_children(root)
+	return root
+
+
+static func _canopy_point(
+	u: float, v: float, half_length: float, half_width: float, eave_y: float
+) -> Vector3:
+	var center_sag: float = 0.19 * sin(PI * u) * sin(PI * v)
+	var edge_droop: float = 0.035 * sin(PI * u)
+	return Vector3(
+		lerpf(-half_length, half_length, u),
+		eave_y - center_sag - edge_droop,
+		lerpf(-half_width, half_width, v)
+	)
+
+
+static func make_medical_privacy_screen() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "ThreePanelPortableTriagePrivacyScreen"
+	var steel: Material = Materials.rusted_metal()
+	var canvas: Material = Materials.medical_canvas()
+	var panel_width: float = 0.88
+	var panel_height: float = 1.82
+	for panel_index: int in range(3):
+		var panel: Node3D = Node3D.new()
+		panel.name = "HingedCanvasPrivacyPanel_%02d" % [panel_index + 1]
+		panel.position = Vector3((float(panel_index) - 1.0) * 0.82, 0.0, 0.0)
+		if panel_index == 0:
+			panel.rotation.y = -0.28
+		elif panel_index == 2:
+			panel.rotation.y = 0.28
+		box_piece(
+			panel,
+			Vector3(panel_width, panel_height - 0.10, 0.045),
+			Vector3(0.0, panel_height * 0.5, 0.0),
+			canvas,
+			Vector3.ZERO,
+			false,
+			"WornPrivacyCanvasPanel"
+		)
+		for side: float in [-1.0, 1.0]:
+			_add_tube_between(
+				panel,
+				Vector3(side * (panel_width * 0.5 - 0.025), 0.06, 0.02),
+				Vector3(side * (panel_width * 0.5 - 0.025), panel_height - 0.06, 0.02),
+				0.023,
+				steel
+			)
+		_add_tube_between(
+			panel,
+			Vector3(-panel_width * 0.5, panel_height - 0.055, 0.02),
+			Vector3(panel_width * 0.5, panel_height - 0.055, 0.02),
+			0.023,
+			steel
+		)
+		for foot_x: float in [-0.31, 0.31]:
+			_add_tube_between(
+				panel, Vector3(foot_x, 0.05, 0.0), Vector3(foot_x, 0.05, 0.23), 0.018, steel
+			)
+		root.add_child(panel)
+	return root
+
+
+static func make_operating_table() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "WheeledSurgicalTable_WithLeatherRestraints"
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	var vinyl: Material = Materials.worn_vinyl()
+	box_piece(
+		root,
+		Vector3(0.78, 0.13, 2.05),
+		Vector3(0.0, 1.03, 0.0),
+		vinyl,
+		Vector3.ZERO,
+		true,
+		"OperatingTableMattress"
+	)
+	box_piece(
+		root,
+		Vector3(0.86, 0.10, 2.12),
+		Vector3(0.0, 0.92, 0.0),
+		steel,
+		Vector3.ZERO,
+		false,
+		"SurgicalTableRim"
+	)
+	box_piece(
+		root,
+		Vector3(0.22, 0.67, 0.28),
+		Vector3(0.0, 0.50, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"HydraulicTablePedestal"
+	)
+	box_piece(
+		root,
+		Vector3(0.64, 0.075, 0.42),
+		Vector3(0.0, 0.12, 0.0),
+		steel,
+		Vector3.ZERO,
+		false,
+		"SurgicalTableTBase"
+	)
+	for side: float in [-0.36, 0.36]:
+		_add_tube_between(root, Vector3(side, 0.76, -0.86), Vector3(side, 0.76, 0.86), 0.026, steel)
+		for end_z: float in [-0.78, 0.78]:
+			_add_tube_between(
+				root, Vector3(side, 0.12, end_z), Vector3(side, 0.94, end_z), 0.028, steel
+			)
+			var caster: MeshInstance3D = MeshInstance3D.new()
+			caster.name = "SurgicalTableRubberCaster"
+			caster.mesh = _torus_mesh(0.065, 0.022, 12, 6)
+			caster.material_override = Materials.rubber()
+			caster.position = Vector3(side, 0.09, end_z)
+			caster.rotation.z = PI * 0.5
+			root.add_child(caster)
+	for strap_z: float in [-0.48, 0.05, 0.58]:
+		box_piece(
+			root,
+			Vector3(0.82, 0.032, 0.09),
+			Vector3(0.0, 1.12, strap_z),
+			dark,
+			Vector3.ZERO,
+			false,
+			"RivetedPatientRestraintStrap"
+		)
+	box_piece(
+		root,
+		Vector3(0.52, 0.10, 0.32),
+		Vector3(0.0, 1.14, -0.76),
+		vinyl,
+		Vector3.ZERO,
+		false,
+		"SurgicalHeadRest"
+	)
+	_add_box_collider(
+		root, Vector3(0.96, 1.28, 2.28), Vector3(0.0, 0.62, 0.0), "OperatingTableBlockingCollision"
+	)
+	return root
+
+
+static func make_surgical_lamp() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "CeilingMountedMultiReflectorSurgicalLamp"
+	var steel: Material = Materials.brushed_steel()
+	var lamp_material: StandardMaterial3D = StandardMaterial3D.new()
+	lamp_material.resource_name = "WarmOperatingLampReflector"
+	lamp_material.albedo_color = Color(0.90, 0.88, 0.76, 1.0)
+	lamp_material.roughness = 0.42
+	lamp_material.emission_enabled = true
+	lamp_material.emission = Color(0.92, 0.83, 0.61, 1.0)
+	lamp_material.emission_energy_multiplier = 1.15
+	_add_tube_between(root, Vector3(0.0, 4.36, 0.0), Vector3(0.0, 4.08, 0.0), 0.045, steel)
+	_add_tube_between(root, Vector3(0.0, 4.08, 0.0), Vector3(0.46, 3.94, 0.0), 0.034, steel)
+	_add_tube_between(root, Vector3(0.46, 3.94, 0.0), Vector3(0.46, 3.66, 0.0), 0.028, steel)
+	var reflector: MeshInstance3D = MeshInstance3D.new()
+	reflector.name = "CircularSurgicalReflectorRing"
+	reflector.mesh = _torus_mesh(0.46, 0.055, 24, 8)
+	reflector.material_override = steel
+	reflector.position = Vector3(0.46, 3.62, 0.0)
+	root.add_child(reflector)
+	var lens_material: StandardMaterial3D = lamp_material.duplicate() as StandardMaterial3D
+	for lens_index: int in range(8):
+		var angle: float = TAU * float(lens_index) / 8.0
+		var lens: MeshInstance3D = MeshInstance3D.new()
+		lens.name = "OperatingLampReflectorLens"
+		lens.mesh = SphereMesh.new()
+		lens.scale = Vector3(0.12, 0.035, 0.12)
+		lens.material_override = lens_material
+		lens.position = Vector3(0.46 + cos(angle) * 0.31, 3.60, sin(angle) * 0.31)
+		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(lens)
+	return root
+
+
+static func make_oxygen_cylinder() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "MedicalOxygenCylinder_WithRegulatorAndHose"
+	var green: StandardMaterial3D = StandardMaterial3D.new()
+	green.resource_name = "FadedOxygenCylinderGreen"
+	green.albedo_color = Color(0.26, 0.38, 0.30, 1.0)
+	green.roughness = 0.78
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	var tank: MeshInstance3D = MeshInstance3D.new()
+	tank.name = "DentedOxygenBottle"
+	tank.mesh = _cylinder_mesh(0.20, 1.30, 18)
+	tank.material_override = green
+	tank.position = Vector3(0.0, 0.72, 0.0)
+	root.add_child(tank)
+	box_piece(
+		root,
+		Vector3(0.49, 0.085, 0.45),
+		Vector3(0.0, 0.08, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"OxygenBottleBase"
+	)
+	_add_tube_between(root, Vector3(0.0, 1.34, 0.0), Vector3(0.0, 1.54, 0.0), 0.055, steel)
+	_add_tube_between(root, Vector3(0.0, 1.51, 0.0), Vector3(0.18, 1.55, 0.0), 0.032, steel)
+	box_piece(
+		root,
+		Vector3(0.20, 0.20, 0.11),
+		Vector3(0.14, 1.40, 0.02),
+		steel,
+		Vector3.ZERO,
+		false,
+		"OxygenPressureRegulator"
+	)
+	var gauge: MeshInstance3D = MeshInstance3D.new()
+	gauge.name = "AnalogOxygenPressureGauge"
+	gauge.mesh = _cylinder_mesh(0.095, 0.035, 16)
+	gauge.material_override = Materials.chipped_paint()
+	gauge.position = Vector3(0.24, 1.49, 0.08)
+	gauge.rotation.x = PI * 0.5
+	root.add_child(gauge)
+	_add_tube_between(root, Vector3(0.23, 1.37, 0.04), Vector3(0.31, 0.91, 0.04), 0.018, dark)
+	_add_box_collider(
+		root, Vector3(0.58, 1.64, 0.58), Vector3(0.0, 0.82, 0.0), "OxygenCylinderBlockingCollision"
+	)
+	return root
+
+
+static func make_instrument_trolley() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "SterileInstrumentTrolley_WithSurgicalTools"
+	var steel: Material = Materials.brushed_steel()
+	var table: Node3D = make_table(0.90, 0.58, 0.90, steel)
+	table.name = "InstrumentCartFrameAndWheels"
+	root.add_child(table)
+	box_piece(
+		root,
+		Vector3(0.70, 0.025, 0.42),
+		Vector3(0.0, 0.99, 0.0),
+		Materials.dark_steel(),
+		Vector3.ZERO,
+		false,
+		"RemovableSurgicalInstrumentTray"
+	)
+	for tool_index: int in range(5):
+		var x_position: float = -0.28 + float(tool_index) * 0.14
+		_add_tube_between(
+			root, Vector3(x_position, 1.04, -0.16), Vector3(x_position, 1.04, 0.17), 0.012, steel
+		)
+		var handle: MeshInstance3D = MeshInstance3D.new()
+		handle.name = "PolishedSurgicalToolHandle"
+		handle.mesh = _cylinder_mesh(0.018, 0.13, 8)
+		handle.material_override = Materials.rusted_metal()
+		handle.position = Vector3(x_position, 1.055, -0.05)
+		handle.rotation.x = PI * 0.5
+		root.add_child(handle)
+	return root
+
+
+static func make_ect_chair() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "PaddedECTTreatmentChair_WithLeatherRestraints"
+	var steel: Material = Materials.rusted_metal()
+	var vinyl: Material = Materials.worn_vinyl()
+	var dark: Material = Materials.dark_steel()
+	box_piece(
+		root,
+		Vector3(0.64, 0.16, 0.75),
+		Vector3(0.0, 0.76, 0.0),
+		vinyl,
+		Vector3.ZERO,
+		true,
+		"ECTChairSeat"
+	)
+	box_piece(
+		root,
+		Vector3(0.64, 0.74, 0.18),
+		Vector3(0.0, 1.18, -0.30),
+		vinyl,
+		Vector3(-0.12, 0.0, 0.0),
+		true,
+		"RecliningPaddedBack"
+	)
+	box_piece(
+		root,
+		Vector3(0.38, 0.31, 0.16),
+		Vector3(0.0, 1.66, -0.43),
+		vinyl,
+		Vector3.ZERO,
+		false,
+		"LeatherHeadCradle"
+	)
+	box_piece(
+		root,
+		Vector3(0.58, 0.12, 0.54),
+		Vector3(0.0, 0.34, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"ECTChairPedestal"
+	)
+	box_piece(
+		root,
+		Vector3(0.80, 0.08, 0.58),
+		Vector3(0.0, 0.09, 0.0),
+		steel,
+		Vector3.ZERO,
+		false,
+		"ECTChairFloorBase"
+	)
+	for side: float in [-0.47, 0.47]:
+		_add_tube_between(
+			root, Vector3(side, 0.10, -0.23), Vector3(side, 0.64, -0.23), 0.035, steel
+		)
+		_add_tube_between(root, Vector3(side, 0.64, -0.23), Vector3(side, 0.64, 0.28), 0.035, steel)
+		box_piece(
+			root,
+			Vector3(0.18, 0.075, 0.47),
+			Vector3(side, 0.66, 0.02),
+			vinyl,
+			Vector3.ZERO,
+			false,
+			"ECTChairArmPad"
+		)
+	for strap_y: float in [0.92, 1.18, 1.43]:
+		box_piece(
+			root,
+			Vector3(0.70, 0.035, 0.08),
+			Vector3(0.0, strap_y, -0.20),
+			dark,
+			Vector3.ZERO,
+			false,
+			"LeatherECTRestraintStrap"
+		)
+	_add_tube_between(root, Vector3(-0.28, 0.80, 0.38), Vector3(0.28, 0.80, 0.38), 0.026, steel)
+	_add_box_collider(
+		root, Vector3(0.98, 1.93, 1.48), Vector3(0.0, 0.96, -0.05), "ECTChairBlockingCollision"
+	)
+	return root
+
+
+static func make_ect_machine() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "VintageECTConsole_WithAnalogControlsAndLeadCables"
+	var shell: Material = Materials.dark_steel()
+	var metal: Material = Materials.brushed_steel()
+	var amber: Material = Materials.warning_paint()
+	box_piece(
+		root,
+		Vector3(0.72, 1.13, 0.54),
+		Vector3(0.0, 0.89, 0.0),
+		shell,
+		Vector3.ZERO,
+		true,
+		"ECTConsoleSteelCabinet"
+	)
+	box_piece(
+		root,
+		Vector3(0.54, 0.30, 0.055),
+		Vector3(0.0, 1.24, 0.29),
+		Materials.chipped_paint(),
+		Vector3.ZERO,
+		false,
+		"AnalogECTDisplayBezel"
+	)
+	var screen_material: StandardMaterial3D = StandardMaterial3D.new()
+	screen_material.resource_name = "FlickeringGreenECTOscilloscope"
+	screen_material.albedo_color = Color(0.10, 0.25, 0.19, 1.0)
+	screen_material.roughness = 0.32
+	screen_material.emission_enabled = true
+	screen_material.emission = Color(0.12, 0.72, 0.42, 1.0)
+	screen_material.emission_energy_multiplier = 0.72
+	box_piece(
+		root,
+		Vector3(0.44, 0.21, 0.028),
+		Vector3(0.0, 1.25, 0.326),
+		screen_material,
+		Vector3.ZERO,
+		false,
+		"GreenTraceOscilloscopeScreen"
+	)
+	for knob_index: int in range(4):
+		var knob_x: float = -0.22 + float(knob_index % 2) * 0.44
+		var knob_y: float = 0.84 + float(knob_index / 2) * 0.18
+		var knob: MeshInstance3D = MeshInstance3D.new()
+		knob.name = "AnalogTreatmentIntensityKnob"
+		knob.mesh = _cylinder_mesh(0.055, 0.05, 12)
+		knob.material_override = amber if knob_index % 2 == 0 else metal
+		knob.position = Vector3(knob_x, knob_y, 0.30)
+		knob.rotation.x = PI * 0.5
+		root.add_child(knob)
+	for cable_side: float in [-1.0, 1.0]:
+		var lead_points: PackedVector3Array = PackedVector3Array(
+			[
+				Vector3(cable_side * 0.24, 0.80, 0.30),
+				Vector3(cable_side * 0.50, 0.62, 0.42),
+				Vector3(cable_side * 0.64, 0.28, 0.40)
+			]
+		)
+		_add_tube_mesh(root, lead_points, 0.018, Materials.cable_material(), 7, false)
+	_add_box_collider(
+		root, Vector3(0.82, 1.72, 0.68), Vector3(0.0, 0.86, 0.0), "ECTConsoleBlockingCollision"
+	)
+	return root
+
+
+static func make_shower_stall(
+	width: float = 1.35, depth: float = 2.0, height: float = 2.12
+) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "TiledInstitutionalShowerCubicle"
+	var tile: Material = Materials.dirty_tile()
+	var steel: Material = Materials.brushed_steel()
+	var half_width: float = width * 0.5
+	var half_depth: float = depth * 0.5
+	box_piece(
+		root,
+		Vector3(width, 0.10, depth),
+		Vector3(0.0, 0.05, 0.0),
+		tile,
+		Vector3.ZERO,
+		false,
+		"RaisedShowerTray"
+	)
+	box_piece(
+		root,
+		Vector3(width, height, 0.10),
+		Vector3(0.0, height * 0.5, half_depth),
+		tile,
+		Vector3.ZERO,
+		true,
+		"RearShowerCubicleWall"
+	)
+	for side: float in [-1.0, 1.0]:
+		box_piece(
+			root,
+			Vector3(0.10, height, depth),
+			Vector3(side * half_width, height * 0.5, 0.0),
+			tile,
+			Vector3.ZERO,
+			true,
+			"TiledShowerDivider"
+		)
+	var curtain_material: StandardMaterial3D = Materials.medical_canvas()
+	box_piece(
+		root,
+		Vector3(width * 0.46, height * 0.86, 0.035),
+		Vector3(-width * 0.25, height * 0.48, -half_depth + 0.10),
+		curtain_material,
+		Vector3(0.0, 0.0, 0.035),
+		false,
+		"PartiallyDrawnMildewedShowerCurtain"
+	)
+	_add_tube_between(
+		root,
+		Vector3(-half_width, height - 0.08, -half_depth + 0.05),
+		Vector3(half_width, height - 0.08, -half_depth + 0.05),
+		0.020,
+		steel
+	)
+	_add_tube_between(
+		root,
+		Vector3(0.0, height - 0.08, -half_depth + 0.05),
+		Vector3(0.0, height - 0.08, half_depth - 0.12),
+		0.018,
+		steel
+	)
+	for tile_y: float in [0.42, 0.84, 1.26, 1.68]:
+		_add_tube_between(
+			root,
+			Vector3(-half_width + 0.06, tile_y, half_depth - 0.052),
+			Vector3(half_width - 0.06, tile_y, half_depth - 0.052),
+			0.006,
+			steel
+		)
+	for tile_x: float in [-half_width + 0.34, -half_width + 0.68, half_width - 0.34]:
+		_add_tube_between(
+			root,
+			Vector3(tile_x, 0.14, half_depth - 0.052),
+			Vector3(tile_x, height - 0.10, half_depth - 0.052),
+			0.006,
+			steel
+		)
+	_add_tube_between(
+		root,
+		Vector3(-half_width + 0.08, height - 0.10, half_depth - 0.04),
+		Vector3(-half_width + 0.08, 1.84, half_depth - 0.04),
+		0.025,
+		steel
+	)
+	_add_tube_between(
+		root,
+		Vector3(-half_width + 0.08, 1.84, half_depth - 0.04),
+		Vector3(-half_width + 0.31, 1.84, half_depth - 0.04),
+		0.025,
+		steel
+	)
+	var shower_head: MeshInstance3D = MeshInstance3D.new()
+	shower_head.name = "PerforatedShowerRose"
+	shower_head.mesh = _cylinder_mesh(0.12, 0.04, 16)
+	shower_head.material_override = steel
+	shower_head.position = Vector3(-half_width + 0.31, 1.82, half_depth - 0.04)
+	shower_head.rotation.z = PI * 0.5
+	root.add_child(shower_head)
+	var drain: MeshInstance3D = MeshInstance3D.new()
+	drain.name = "ShowerFloorDrain"
+	drain.mesh = _cylinder_mesh(0.10, 0.018, 16)
+	drain.material_override = Materials.dark_steel()
+	drain.position = Vector3(0.0, 0.105, half_depth * 0.32)
+	root.add_child(drain)
+	_add_box_collider(
+		root,
+		Vector3(width, height, 0.11),
+		Vector3(0.0, height * 0.5, half_depth),
+		"ShowerRearWallCollision"
+	)
+	for side: float in [-1.0, 1.0]:
+		_add_box_collider(
+			root,
+			Vector3(0.11, height, depth),
+			Vector3(side * half_width, height * 0.5, 0.0),
+			"ShowerDividerCollision"
+		)
 	return root
 
 
@@ -1098,17 +1654,8 @@ static func make_broken_window_frame(width: float, height: float) -> Node3D:
 			false,
 			"TwistedWindowJamb"
 		)
-	for bar_x: float in [-width * 0.25, 0.0, width * 0.25]:
-		_add_tube_between(
-			root,
-			Vector3(bar_x, -height * 0.46, 0.08),
-			Vector3(bar_x + 0.14, height * 0.45, 0.08),
-			0.022,
-			frame
-		)
-	_add_tube_between(
-		root, Vector3(-width * 0.48, 0.18, 0.09), Vector3(width * 0.46, 0.18, 0.09), 0.018, dark
-	)
+	# Keep the middle of the opening entirely clear for a player-sized escape route;
+	# only the twisted perimeter frame and small glass shards remain.
 	_add_triangle_shard(
 		root,
 		Vector3(-width * 0.42, height * 0.33, 0.12),
@@ -1346,520 +1893,6 @@ static func make_emergency_electrical_panel() -> Node3D:
 	combine_mesh_children(open_door)
 	combine_mesh_children(root)
 	return root
-
-
-static func make_handwritten_graffiti(
-	text_value: String, panel_width: float, panel_height: float, seed: int
-) -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = seed
-	var upper_text: String = text_value.to_upper()
-	var visible_characters: int = 0
-	for character_index: int in range(upper_text.length()):
-		if upper_text.substr(character_index, 1) != " ":
-			visible_characters += 1
-	var cell_width: float = (
-		panel_width / float(max(visible_characters, 1) + upper_text.count(" ") * 0.55)
-	)
-	var cursor_x: float = -panel_width * 0.5
-	var letter_height: float = panel_height * 0.78
-	var baseline_y: float = -panel_height * 0.05
-	var pigment: Color = Color(1.0, 0.92, 0.87, 1.0)
-	var stroke_index: int = 0
-
-	for character_index: int in range(upper_text.length()):
-		var symbol: String = upper_text.substr(character_index, 1)
-		if symbol == " ":
-			cursor_x += cell_width * 0.55
-			continue
-		var glyph_width: float = cell_width * rng.randf_range(0.73, 0.92)
-		var glyph_height: float = letter_height * rng.randf_range(0.88, 1.07)
-		var glyph_jitter: float = rng.randf_range(-0.035, 0.035) * cell_width
-		var glyph_slant: float = rng.randf_range(-0.10, 0.10)
-		var glyph_paths: Array[PackedVector2Array] = _graffiti_glyph_strokes(symbol)
-		for glyph_path: PackedVector2Array in glyph_paths:
-			var smoothed: PackedVector2Array = _smooth_graffiti_path(glyph_path, 4)
-			var mapped: PackedVector2Array = PackedVector2Array()
-			for point_index: int in range(smoothed.size()):
-				var point: Vector2 = smoothed[point_index]
-				var jitter_x: float = rng.randf_range(-0.012, 0.012) * cell_width
-				var jitter_y: float = rng.randf_range(-0.016, 0.016) * letter_height
-				var mapped_x: float = cursor_x + glyph_jitter + point.x * glyph_width + jitter_x
-				var mapped_y: float = (
-					baseline_y
-					+ (0.46 - point.y) * glyph_height
-					+ glyph_slant * point.x * glyph_height
-					+ jitter_y
-				)
-				mapped.append(Vector2(mapped_x, mapped_y))
-			_add_variable_width_stroke(
-				tool,
-				mapped,
-				letter_height * rng.randf_range(0.032, 0.054),
-				stroke_index,
-				pigment,
-				panel_width,
-				panel_height
-			)
-			stroke_index += 1
-		cursor_x += cell_width * rng.randf_range(0.92, 1.10)
-
-	var drip_count: int = max(4, int(round(visible_characters * 0.70)))
-	for drip_index: int in range(drip_count):
-		var drip_x: float = rng.randf_range(-panel_width * 0.46, panel_width * 0.46)
-		var drip_start_y: float = rng.randf_range(-panel_height * 0.12, panel_height * 0.24)
-		var drip_length: float = rng.randf_range(panel_height * 0.18, panel_height * 0.68)
-		var drip_points: PackedVector2Array = PackedVector2Array(
-			[
-				Vector2(drip_x, drip_start_y),
-				Vector2(drip_x + rng.randf_range(-0.025, 0.025), drip_start_y - drip_length * 0.28),
-				Vector2(drip_x + rng.randf_range(-0.035, 0.035), drip_start_y - drip_length * 0.72),
-				Vector2(drip_x + rng.randf_range(-0.045, 0.045), drip_start_y - drip_length)
-			]
-		)
-		_add_variable_width_stroke(
-			tool,
-			_smooth_graffiti_path(drip_points, 5),
-			panel_height * rng.randf_range(0.012, 0.024),
-			stroke_index + drip_index,
-			pigment,
-			panel_width,
-			panel_height
-		)
-
-	for splatter_index: int in range(max(8, visible_characters * 2)):
-		var splatter_center: Vector2 = Vector2(
-			rng.randf_range(-panel_width * 0.50, panel_width * 0.50),
-			rng.randf_range(-panel_height * 0.50, panel_height * 0.50)
-		)
-		var splatter_radius: float = rng.randf_range(panel_height * 0.008, panel_height * 0.035)
-		var splatter_vertices: int = rng.randi_range(5, 9)
-		var color_variation: float = rng.randf_range(0.72, 1.0)
-		for vertex_index: int in range(splatter_vertices):
-			var angle0: float = TAU * float(vertex_index) / float(splatter_vertices)
-			var angle1: float = TAU * float(vertex_index + 1) / float(splatter_vertices)
-			var radius0: float = splatter_radius * rng.randf_range(0.70, 1.18)
-			var radius1: float = splatter_radius * rng.randf_range(0.70, 1.18)
-			var point0: Vector2 = splatter_center + Vector2(cos(angle0), sin(angle0)) * radius0
-			var point1: Vector2 = splatter_center + Vector2(cos(angle1), sin(angle1)) * radius1
-			_add_graffiti_triangle(
-				tool,
-				Vector3(splatter_center.x, splatter_center.y, 0.006),
-				Vector3(point0.x, point0.y, 0.006),
-				Vector3(point1.x, point1.y, 0.006),
-				Color(color_variation, color_variation * 0.90, color_variation * 0.86, 1.0),
-				panel_width,
-				panel_height
-			)
-	return tool.commit()
-
-
-static func _graffiti_glyph_strokes(symbol: String) -> Array[PackedVector2Array]:
-	var paths: Array[PackedVector2Array] = []
-	match symbol:
-		"A":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.04, 0.96),
-						Vector2(0.40, 0.12),
-						Vector2(0.58, 0.06),
-						Vector2(0.96, 0.96)
-					]
-				)
-			)
-			paths.append(PackedVector2Array([Vector2(0.20, 0.62), Vector2(0.80, 0.58)]))
-		"B":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.12, 0.98),
-						Vector2(0.14, 0.05),
-						Vector2(0.58, 0.04),
-						Vector2(0.86, 0.16),
-						Vector2(0.82, 0.40),
-						Vector2(0.55, 0.50),
-						Vector2(0.15, 0.50)
-					]
-				)
-			)
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.48, 0.50),
-						Vector2(0.83, 0.56),
-						Vector2(0.93, 0.78),
-						Vector2(0.76, 0.96),
-						Vector2(0.12, 0.98)
-					]
-				)
-			)
-		"C":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.94, 0.17),
-						Vector2(0.68, 0.04),
-						Vector2(0.34, 0.08),
-						Vector2(0.10, 0.32),
-						Vector2(0.09, 0.70),
-						Vector2(0.34, 0.94),
-						Vector2(0.72, 0.96),
-						Vector2(0.97, 0.80)
-					]
-				)
-			)
-		"D":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.12, 0.98),
-						Vector2(0.12, 0.05),
-						Vector2(0.48, 0.07),
-						Vector2(0.80, 0.22),
-						Vector2(0.95, 0.52),
-						Vector2(0.78, 0.82),
-						Vector2(0.48, 0.96),
-						Vector2(0.12, 0.98)
-					]
-				)
-			)
-		"E":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.88, 0.06),
-						Vector2(0.14, 0.08),
-						Vector2(0.13, 0.96),
-						Vector2(0.92, 0.94)
-					]
-				)
-			)
-			paths.append(PackedVector2Array([Vector2(0.16, 0.52), Vector2(0.73, 0.50)]))
-		"F":
-			paths.append(
-				PackedVector2Array([Vector2(0.14, 0.98), Vector2(0.14, 0.08), Vector2(0.94, 0.05)])
-			)
-			paths.append(PackedVector2Array([Vector2(0.16, 0.50), Vector2(0.73, 0.48)]))
-		"G":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.92, 0.18),
-						Vector2(0.66, 0.05),
-						Vector2(0.34, 0.09),
-						Vector2(0.10, 0.34),
-						Vector2(0.11, 0.73),
-						Vector2(0.36, 0.95),
-						Vector2(0.75, 0.94),
-						Vector2(0.94, 0.76),
-						Vector2(0.91, 0.55),
-						Vector2(0.61, 0.56)
-					]
-				)
-			)
-		"H":
-			paths.append(PackedVector2Array([Vector2(0.14, 0.06), Vector2(0.12, 0.96)]))
-			paths.append(PackedVector2Array([Vector2(0.90, 0.04), Vector2(0.86, 0.98)]))
-			paths.append(PackedVector2Array([Vector2(0.14, 0.53), Vector2(0.88, 0.49)]))
-		"I":
-			paths.append(PackedVector2Array([Vector2(0.26, 0.08), Vector2(0.77, 0.06)]))
-			paths.append(PackedVector2Array([Vector2(0.52, 0.08), Vector2(0.48, 0.94)]))
-			paths.append(PackedVector2Array([Vector2(0.22, 0.94), Vector2(0.80, 0.92)]))
-		"J":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.34, 0.08),
-						Vector2(0.88, 0.06),
-						Vector2(0.86, 0.74),
-						Vector2(0.66, 0.96),
-						Vector2(0.32, 0.90),
-						Vector2(0.14, 0.72)
-					]
-				)
-			)
-		"K":
-			paths.append(PackedVector2Array([Vector2(0.14, 0.05), Vector2(0.12, 0.97)]))
-			paths.append(
-				PackedVector2Array([Vector2(0.88, 0.07), Vector2(0.18, 0.54), Vector2(0.93, 0.97)])
-			)
-		"L":
-			paths.append(
-				PackedVector2Array([Vector2(0.16, 0.06), Vector2(0.14, 0.95), Vector2(0.93, 0.94)])
-			)
-		"M":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.08, 0.96),
-						Vector2(0.12, 0.08),
-						Vector2(0.50, 0.60),
-						Vector2(0.88, 0.07),
-						Vector2(0.94, 0.98)
-					]
-				)
-			)
-		"N":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.13, 0.97),
-						Vector2(0.15, 0.06),
-						Vector2(0.88, 0.95),
-						Vector2(0.91, 0.05)
-					]
-				)
-			)
-		"O":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.53, 0.04),
-						Vector2(0.23, 0.10),
-						Vector2(0.08, 0.40),
-						Vector2(0.11, 0.72),
-						Vector2(0.34, 0.95),
-						Vector2(0.68, 0.92),
-						Vector2(0.91, 0.65),
-						Vector2(0.90, 0.34),
-						Vector2(0.72, 0.08),
-						Vector2(0.53, 0.04)
-					]
-				)
-			)
-		"P":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.14, 0.98),
-						Vector2(0.15, 0.06),
-						Vector2(0.65, 0.05),
-						Vector2(0.92, 0.22),
-						Vector2(0.85, 0.48),
-						Vector2(0.58, 0.57),
-						Vector2(0.16, 0.55)
-					]
-				)
-			)
-		"Q":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.53, 0.04),
-						Vector2(0.23, 0.10),
-						Vector2(0.08, 0.40),
-						Vector2(0.11, 0.72),
-						Vector2(0.34, 0.95),
-						Vector2(0.68, 0.92),
-						Vector2(0.91, 0.65),
-						Vector2(0.90, 0.34),
-						Vector2(0.72, 0.08),
-						Vector2(0.53, 0.04)
-					]
-				)
-			)
-			paths.append(PackedVector2Array([Vector2(0.62, 0.72), Vector2(0.96, 1.02)]))
-		"R":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.14, 0.98),
-						Vector2(0.15, 0.06),
-						Vector2(0.65, 0.05),
-						Vector2(0.92, 0.22),
-						Vector2(0.85, 0.48),
-						Vector2(0.16, 0.55)
-					]
-				)
-			)
-			paths.append(PackedVector2Array([Vector2(0.53, 0.55), Vector2(0.94, 0.98)]))
-		"S":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.90, 0.14),
-						Vector2(0.64, 0.03),
-						Vector2(0.28, 0.09),
-						Vector2(0.12, 0.30),
-						Vector2(0.27, 0.47),
-						Vector2(0.72, 0.55),
-						Vector2(0.91, 0.72),
-						Vector2(0.75, 0.91),
-						Vector2(0.36, 0.98),
-						Vector2(0.08, 0.87)
-					]
-				)
-			)
-		"T":
-			paths.append(PackedVector2Array([Vector2(0.06, 0.09), Vector2(0.94, 0.06)]))
-			paths.append(PackedVector2Array([Vector2(0.51, 0.08), Vector2(0.47, 0.98)]))
-		"U":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.13, 0.06),
-						Vector2(0.14, 0.71),
-						Vector2(0.33, 0.94),
-						Vector2(0.68, 0.95),
-						Vector2(0.88, 0.72),
-						Vector2(0.90, 0.06)
-					]
-				)
-			)
-		"V":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.08, 0.06),
-						Vector2(0.34, 0.78),
-						Vector2(0.52, 0.97),
-						Vector2(0.68, 0.76),
-						Vector2(0.96, 0.05)
-					]
-				)
-			)
-		"W":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.06, 0.08),
-						Vector2(0.21, 0.94),
-						Vector2(0.48, 0.54),
-						Vector2(0.72, 0.94),
-						Vector2(0.94, 0.08)
-					]
-				)
-			)
-		"X":
-			paths.append(PackedVector2Array([Vector2(0.12, 0.06), Vector2(0.88, 0.96)]))
-			paths.append(PackedVector2Array([Vector2(0.90, 0.07), Vector2(0.11, 0.96)]))
-		"Y":
-			paths.append(
-				PackedVector2Array([Vector2(0.08, 0.07), Vector2(0.48, 0.49), Vector2(0.91, 0.06)])
-			)
-			paths.append(PackedVector2Array([Vector2(0.48, 0.49), Vector2(0.47, 0.98)]))
-		"Z":
-			paths.append(
-				PackedVector2Array(
-					[
-						Vector2(0.10, 0.08),
-						Vector2(0.91, 0.06),
-						Vector2(0.13, 0.94),
-						Vector2(0.93, 0.92)
-					]
-				)
-			)
-		"'":
-			paths.append(PackedVector2Array([Vector2(0.58, 0.02), Vector2(0.46, 0.24)]))
-		"-":
-			paths.append(PackedVector2Array([Vector2(0.15, 0.53), Vector2(0.88, 0.48)]))
-		_:
-			paths.append(PackedVector2Array([Vector2(0.10, 0.10), Vector2(0.90, 0.90)]))
-	return paths
-
-
-static func _smooth_graffiti_path(
-	control_points: PackedVector2Array, subdivisions: int
-) -> PackedVector2Array:
-	var smoothed: PackedVector2Array = PackedVector2Array()
-	if control_points.size() < 2:
-		return control_points
-	var samples_per_segment: int = max(subdivisions, 1)
-	for point_index: int in range(control_points.size() - 1):
-		var p0: Vector2 = control_points[max(point_index - 1, 0)]
-		var p1: Vector2 = control_points[point_index]
-		var p2: Vector2 = control_points[point_index + 1]
-		var p3: Vector2 = control_points[min(point_index + 2, control_points.size() - 1)]
-		for sample_index: int in range(samples_per_segment):
-			var t: float = float(sample_index) / float(samples_per_segment)
-			var t_squared: float = t * t
-			var t_cubed: float = t_squared * t
-			var point: Vector2 = (
-				0.5
-				* (
-					2.0 * p1
-					+ (-p0 + p2) * t
-					+ (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t_squared
-					+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t_cubed
-				)
-			)
-			smoothed.append(point)
-	smoothed.append(control_points[control_points.size() - 1])
-	return smoothed
-
-
-static func _add_variable_width_stroke(
-	tool: SurfaceTool,
-	points: PackedVector2Array,
-	base_width: float,
-	seed: int,
-	pigment: Color,
-	panel_width: float,
-	panel_height: float
-) -> void:
-	if points.size() < 2:
-		return
-	for point_index: int in range(points.size() - 1):
-		var previous: Vector2 = points[max(point_index - 1, 0)]
-		var current: Vector2 = points[point_index]
-		var next: Vector2 = points[point_index + 1]
-		var following: Vector2 = points[min(point_index + 2, points.size() - 1)]
-		var tangent: Vector2 = (next - previous).normalized()
-		if tangent.length_squared() < 0.000001:
-			continue
-		var normal: Vector2 = Vector2(-tangent.y, tangent.x)
-		var local_phase: float = float(point_index + seed) * 0.83
-		var width_a: float = base_width * (0.72 + 0.35 * (0.5 + 0.5 * sin(local_phase)))
-		var next_tangent: Vector2 = (following - current).normalized()
-		if next_tangent.length_squared() < 0.000001:
-			next_tangent = tangent
-		var next_normal: Vector2 = Vector2(-next_tangent.y, next_tangent.x)
-		var width_b: float = base_width * (0.68 + 0.42 * (0.5 + 0.5 * sin(local_phase + 1.1)))
-		var a: Vector3 = Vector3(
-			current.x + normal.x * width_a * 0.5, current.y + normal.y * width_a * 0.5, 0.006
-		)
-		var b: Vector3 = Vector3(
-			current.x - normal.x * width_a * 0.5, current.y - normal.y * width_a * 0.5, 0.006
-		)
-		var c: Vector3 = Vector3(
-			next.x - next_normal.x * width_b * 0.5, next.y - next_normal.y * width_b * 0.5, 0.006
-		)
-		var d: Vector3 = Vector3(
-			next.x + next_normal.x * width_b * 0.5, next.y + next_normal.y * width_b * 0.5, 0.006
-		)
-		var tint: float = 0.76 + 0.24 * (0.5 + 0.5 * sin(local_phase * 1.7))
-		var vertex_color: Color = Color(pigment.r * tint, pigment.g * tint, pigment.b * tint, 1.0)
-		_add_graffiti_triangle(tool, a, b, c, vertex_color, panel_width, panel_height)
-		_add_graffiti_triangle(tool, a, c, d, vertex_color, panel_width, panel_height)
-
-
-static func _add_graffiti_triangle(
-	tool: SurfaceTool,
-	a: Vector3,
-	b: Vector3,
-	c: Vector3,
-	color: Color,
-	panel_width: float,
-	panel_height: float
-) -> void:
-	var uv_a: Vector2 = Vector2(a.x / panel_width + 0.5, a.y / panel_height + 0.5)
-	var uv_b: Vector2 = Vector2(b.x / panel_width + 0.5, b.y / panel_height + 0.5)
-	var uv_c: Vector2 = Vector2(c.x / panel_width + 0.5, c.y / panel_height + 0.5)
-	tool.set_color(color)
-	tool.set_normal(Vector3.BACK)
-	tool.set_uv(uv_a)
-	tool.add_vertex(a)
-	tool.set_color(color)
-	tool.set_normal(Vector3.BACK)
-	tool.set_uv(uv_b)
-	tool.add_vertex(b)
-	tool.set_color(color)
-	tool.set_normal(Vector3.BACK)
-	tool.set_uv(uv_c)
-	tool.add_vertex(c)
 
 
 static func make_gurney() -> Node3D:

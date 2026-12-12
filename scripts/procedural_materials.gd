@@ -126,6 +126,50 @@ static func warning_paint() -> StandardMaterial3D:
 	)
 
 
+static func hospital_plaster() -> StandardMaterial3D:
+	return _subtle_hospital_finish(
+		"st_jude_washed_upper_plaster", Color(0.64, 0.67, 0.62, 1.0), 0.91, 1811, 0.055
+	)
+
+
+static func hospital_wainscot() -> StandardMaterial3D:
+	return _subtle_hospital_finish(
+		"st_jude_faded_green_gray_oil_paint", Color(0.29, 0.36, 0.33, 1.0), 0.87, 1823, 0.045
+	)
+
+
+static func matte_linoleum() -> StandardMaterial3D:
+	var material: StandardMaterial3D = _subtle_hospital_finish(
+		"st_jude_matte_linoleum", Color(0.39, 0.43, 0.40, 1.0), 0.88, 1831, 0.055
+	)
+	material.vertex_color_use_as_albedo = true
+	return material
+
+
+static func _subtle_hospital_finish(
+	key: String, base_color: Color, roughness: float, seed: int, normal_scale: float
+) -> StandardMaterial3D:
+	if _material_cache.has(key):
+		return _material_cache[key] as StandardMaterial3D
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.resource_name = key
+	material.albedo_color = base_color
+	material.albedo_texture = _noise_texture(seed, 0.012, false, 256)
+	material.roughness = roughness
+	material.roughness_texture = _noise_texture(seed + 11, 0.018, false, 256)
+	material.normal_enabled = true
+	material.normal_texture = _noise_texture(seed + 23, 0.025, true, 256)
+	material.normal_scale = normal_scale
+	material.ao_enabled = true
+	material.ao_texture = _noise_texture(seed + 37, 0.018, false, 256)
+	material.ao_light_affect = 0.28
+	material.detail_enabled = false
+	material.metallic = 0.0
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	_material_cache[key] = material
+	return material
+
+
 static func medical_canvas() -> StandardMaterial3D:
 	var material: StandardMaterial3D = _pbr_material(
 		"stained_triage_canvas", Color(0.35, 0.39, 0.33, 1.0), 0.96, 0.0, 1613, false
@@ -159,21 +203,6 @@ static func chemical_fluid() -> StandardMaterial3D:
 	return material
 
 
-static func dried_graffiti_pigment() -> StandardMaterial3D:
-	if _material_cache.has("dried_graffiti_pigment"):
-		return _material_cache["dried_graffiti_pigment"] as StandardMaterial3D
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.resource_name = "DriedOxideGraffitiPigment"
-	material.albedo_color = Color(0.43, 0.12, 0.08, 1.0)
-	material.roughness = 0.91
-	material.metallic = 0.0
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	_material_cache["dried_graffiti_pigment"] = material
-	return material
-
-
 static func grime_decal_texture() -> Texture2D:
 	if _texture_cache.has("grime_decal"):
 		return _texture_cache["grime_decal"] as Texture2D
@@ -196,45 +225,257 @@ static func grime_decal_texture() -> Texture2D:
 	return texture
 
 
-static func graffiti_decal_texture() -> Texture2D:
-	if _texture_cache.has("graffiti_decal"):
-		return _texture_cache["graffiti_decal"] as Texture2D
-	var image: Image = Image.create(256, 256, false, Image.FORMAT_RGBA8)
-	var stroke_centers: PackedFloat32Array = PackedFloat32Array([31.0, 82.0, 137.0, 197.0, 230.0])
-	for y: int in range(256):
-		for x: int in range(256):
-			var px: float = float(x)
-			var py: float = float(y)
-			var mark: float = 0.0
-			for stroke_index: int in range(stroke_centers.size()):
-				var center_x: float = (
-					stroke_centers[stroke_index]
-					+ sin(py * 0.033 + float(stroke_index) * 2.2) * 11.0
+static func graffiti_decal_texture(
+	text_value: String = "NO EXIT", seed: int = 1, mirror_horizontal: bool = false
+) -> Texture2D:
+	var normalized_text: String = text_value.strip_edges().to_upper()
+	if normalized_text.is_empty():
+		normalized_text = "NO EXIT"
+	var mirror_key: String = "mirror" if mirror_horizontal else "direct"
+	var cache_key: String = "spray_graffiti_%s_%d_%s" % [normalized_text, seed, mirror_key]
+	if _texture_cache.has(cache_key):
+		return _texture_cache[cache_key] as Texture2D
+
+	const TEXTURE_SIZE: int = 512
+	var image: Image = Image.create(TEXTURE_SIZE, TEXTURE_SIZE, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1.0, 1.0, 1.0, 0.0))
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	var text_units: float = 0.0
+	for character_index: int in range(normalized_text.length()):
+		text_units += 4.0 if normalized_text.substr(character_index, 1) == " " else 6.0
+	text_units = maxf(text_units, 1.0)
+	var glyph_x_scale: float = minf(10.0, float(TEXTURE_SIZE - 96) / text_units)
+	var glyph_y_scale: float = minf(44.0, float(TEXTURE_SIZE - 128) / 7.0)
+	var text_width: float = text_units * glyph_x_scale
+	var text_left: float = (float(TEXTURE_SIZE) - text_width) * 0.5
+	var text_top: float = 64.0
+	var cursor_x: float = text_left
+	var drip_origins: PackedFloat32Array = PackedFloat32Array()
+
+	for character_index: int in range(normalized_text.length()):
+		var character: String = normalized_text.substr(character_index, 1)
+		if character == " ":
+			cursor_x += glyph_x_scale * 4.0
+			continue
+		var glyph_rows: PackedStringArray = _graffiti_glyph_rows(character)
+		for row_index: int in range(glyph_rows.size()):
+			var row_pattern: String = glyph_rows[row_index]
+			for column_index: int in range(5):
+				if row_pattern.substr(column_index, 1) != "1":
+					continue
+				var glyph_center: Vector2 = Vector2(
+					cursor_x + (float(column_index) + 0.5) * glyph_x_scale,
+					text_top + (float(row_index) + 0.5) * glyph_y_scale
 				)
-				var width: float = 2.0 + 2.2 * (0.5 + 0.5 * sin(py * 0.09 + float(stroke_index)))
-				if (
-					absf(px - center_x) < width
-					and py > 18.0
-					and py < 206.0 - float(stroke_index % 2) * 27.0
-				):
-					mark = max(mark, 0.82)
-				var cross_x: float = 24.0 + float(stroke_index) * 46.0 + (py - 90.0) * 0.28
-				if absf(px - cross_x) < 2.3 and py > 66.0 and py < 128.0:
-					mark = max(mark, 0.68)
-					var drip_x: float = 48.0 + float(stroke_index) * 37.0
-				if (
-					absf(px - drip_x) < 1.6
-					and py > 120.0 + float(stroke_index % 3) * 14.0
-					and py < 224.0 - float(stroke_index % 2) * 20.0
-				):
-					mark = max(mark, 0.73 * (1.0 - float(x % 3) * 0.1))
-			var grit: float = 0.78 + 0.22 * sin(px * 1.31 + py * 0.83)
-			var alpha: float = mark * grit
-			var pigment: Color = Color(0.32, 0.10, 0.075, alpha)
-			image.set_pixel(x, y, pigment)
+			# Two offset Gaussian layers build a dense core with a soft overspray halo.
+			_spray_ellipse(
+				image,
+				glyph_center + Vector2(0.7, -0.4),
+				glyph_x_scale * 0.78,
+				glyph_y_scale * 0.58,
+				0.28
+			)
+			_spray_ellipse(image, glyph_center, glyph_x_scale * 0.48, glyph_y_scale * 0.38, 0.82)
+			if row_index >= 5 and rng.randf() < 0.22:
+				drip_origins.append(glyph_center.x)
+		cursor_x += glyph_x_scale * 6.0
+
+	var text_right: float = text_left + text_width
+	var glyph_bottom: float = text_top + glyph_y_scale * 7.0
+	for speckle_index: int in range(900):
+		var speckle_position: Vector2 = Vector2(
+			rng.randf_range(text_left - 26.0, text_right + 26.0),
+			rng.randf_range(text_top - 24.0, glyph_bottom + 26.0)
+		)
+		_spray_splat(
+			image, speckle_position, rng.randf_range(0.65, 2.8), rng.randf_range(0.035, 0.18)
+		)
+
+	var drip_count: int = clampi(int(normalized_text.length() / 3), 2, 5)
+	for drip_index: int in range(drip_count):
+		var drip_x: float = text_left + rng.randf_range(0.10, 0.90) * text_width
+		if not drip_origins.is_empty():
+			drip_x = drip_origins[rng.randi_range(0, drip_origins.size() - 1)]
+		var drip_start_y: float = glyph_bottom - rng.randf_range(0.0, glyph_y_scale * 1.35)
+		var drip_length: float = rng.randf_range(42.0, 152.0)
+		var drip_steps: int = maxi(1, int(drip_length / 2.4))
+		var drip_radius: float = rng.randf_range(1.5, 3.3)
+		for drip_step: int in range(drip_steps):
+			var progress: float = float(drip_step) / float(drip_steps)
+			var taper: float = 1.0 - progress
+			var wobble: float = sin(float(drip_step) * 0.17 + float(drip_index)) * 1.5
+			_spray_ellipse(
+				image,
+				Vector2(drip_x + wobble, drip_start_y + float(drip_step) * 2.4),
+				drip_radius * (0.22 + taper * 0.78),
+				drip_radius * (0.26 + taper * 0.74),
+				0.46 * taper
+			)
+
+	# Preserve fine aerosol grain only in the painted region, leaving a transparent edge.
+	var grain_min_x: int = maxi(0, floori(text_left - 36.0))
+	var grain_max_x: int = mini(511, ceili(text_right + 36.0))
+	var grain_min_y: int = maxi(0, floori(text_top - 34.0))
+	var grain_max_y: int = mini(511, ceili(glyph_bottom + 176.0))
+	for y: int in range(grain_min_y, grain_max_y + 1):
+		for x: int in range(grain_min_x, grain_max_x + 1):
+			var existing_alpha: float = image.get_pixel(x, y).a
+			if existing_alpha < 0.003:
+				continue
+			var pigment_grain: float = (
+				0.82 + 0.18 * sin(float(x) * 0.73 + sin(float(y) * 0.19 + float(seed)) * 4.0)
+			)
+			image.set_pixel(
+				x, y, Color(1.0, 1.0, 1.0, clampf(existing_alpha * pigment_grain, 0.0, 1.0))
+			)
+	if mirror_horizontal:
+		image.flip_x()
+
 	var texture: ImageTexture = ImageTexture.create_from_image(image)
-	_texture_cache["graffiti_decal"] = texture
+	_texture_cache[cache_key] = texture
 	return texture
+
+
+static func _spray_splat(image: Image, center: Vector2, radius: float, opacity: float) -> void:
+	_spray_ellipse(image, center, radius, radius, opacity)
+
+
+static func _spray_ellipse(
+	image: Image, center: Vector2, radius_x: float, radius_y: float, opacity: float
+) -> void:
+	if opacity <= 0.003:
+		return
+	var sigma_x: float = maxf(radius_x, 0.55)
+	var sigma_y: float = maxf(radius_y, 0.55)
+	var min_x: int = maxi(0, floori(center.x - sigma_x * 2.75))
+	var max_x: int = mini(511, ceili(center.x + sigma_x * 2.75))
+	var min_y: int = maxi(0, floori(center.y - sigma_y * 2.75))
+	var max_y: int = mini(511, ceili(center.y + sigma_y * 2.75))
+	var divisor_x: float = 2.0 * sigma_x * sigma_x
+	var divisor_y: float = 2.0 * sigma_y * sigma_y
+	for y: int in range(min_y, max_y + 1):
+		for x: int in range(min_x, max_x + 1):
+			var dx: float = float(x) - center.x
+			var dy: float = float(y) - center.y
+			var radial_alpha: float = opacity * exp(-(dx * dx / divisor_x + dy * dy / divisor_y))
+			if radial_alpha < 0.003:
+				continue
+			var previous_alpha: float = image.get_pixel(x, y).a
+			var layered_alpha: float = 1.0 - (1.0 - previous_alpha) * (1.0 - radial_alpha)
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, layered_alpha))
+
+
+static func _graffiti_glyph_rows(character: String) -> PackedStringArray:
+	match character:
+		"A":
+			return PackedStringArray(
+				["01110", "10001", "10001", "11111", "10001", "10001", "10001"]
+			)
+		"B":
+			return PackedStringArray(
+				["11110", "10001", "10001", "11110", "10001", "10001", "11110"]
+			)
+		"C":
+			return PackedStringArray(
+				["01111", "10000", "10000", "10000", "10000", "10000", "01111"]
+			)
+		"D":
+			return PackedStringArray(
+				["11110", "10001", "10001", "10001", "10001", "10001", "11110"]
+			)
+		"E":
+			return PackedStringArray(
+				["11111", "10000", "10000", "11110", "10000", "10000", "11111"]
+			)
+		"F":
+			return PackedStringArray(
+				["11111", "10000", "10000", "11110", "10000", "10000", "10000"]
+			)
+		"G":
+			return PackedStringArray(
+				["01111", "10000", "10000", "10111", "10001", "10001", "01111"]
+			)
+		"H":
+			return PackedStringArray(
+				["10001", "10001", "10001", "11111", "10001", "10001", "10001"]
+			)
+		"I":
+			return PackedStringArray(
+				["11111", "00100", "00100", "00100", "00100", "00100", "11111"]
+			)
+		"J":
+			return PackedStringArray(
+				["00111", "00010", "00010", "00010", "00010", "10010", "01100"]
+			)
+		"K":
+			return PackedStringArray(
+				["10001", "10010", "10100", "11000", "10100", "10010", "10001"]
+			)
+		"L":
+			return PackedStringArray(
+				["10000", "10000", "10000", "10000", "10000", "10000", "11111"]
+			)
+		"M":
+			return PackedStringArray(
+				["10001", "11011", "10101", "10101", "10001", "10001", "10001"]
+			)
+		"N":
+			return PackedStringArray(
+				["10001", "11001", "11001", "10101", "10011", "10011", "10001"]
+			)
+		"O":
+			return PackedStringArray(
+				["01110", "10001", "10001", "10001", "10001", "10001", "01110"]
+			)
+		"P":
+			return PackedStringArray(
+				["11110", "10001", "10001", "11110", "10000", "10000", "10000"]
+			)
+		"Q":
+			return PackedStringArray(
+				["01110", "10001", "10001", "10001", "10101", "10010", "01101"]
+			)
+		"R":
+			return PackedStringArray(
+				["11110", "10001", "10001", "11110", "10100", "10010", "10001"]
+			)
+		"S":
+			return PackedStringArray(
+				["01111", "10000", "10000", "01110", "00001", "00001", "11110"]
+			)
+		"T":
+			return PackedStringArray(
+				["11111", "00100", "00100", "00100", "00100", "00100", "00100"]
+			)
+		"U":
+			return PackedStringArray(
+				["10001", "10001", "10001", "10001", "10001", "10001", "01110"]
+			)
+		"V":
+			return PackedStringArray(
+				["10001", "10001", "10001", "10001", "10001", "01010", "00100"]
+			)
+		"W":
+			return PackedStringArray(
+				["10001", "10001", "10001", "10101", "10101", "10101", "01010"]
+			)
+		"X":
+			return PackedStringArray(
+				["10001", "10001", "01010", "00100", "01010", "10001", "10001"]
+			)
+		"Y":
+			return PackedStringArray(
+				["10001", "10001", "01010", "00100", "00100", "00100", "00100"]
+			)
+		"Z":
+			return PackedStringArray(
+				["11111", "00001", "00010", "00100", "01000", "10000", "11111"]
+			)
+		_:
+			return PackedStringArray(
+				["11111", "10001", "00010", "00100", "00100", "00000", "00100"]
+			)
 
 
 static func flashlight_gobo() -> Texture2D:
