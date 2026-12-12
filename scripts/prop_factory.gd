@@ -133,6 +133,1735 @@ static func make_hanging_wire(
 	return make_pipe_run(points, 0.018, material)
 
 
+static func combine_mesh_children(parent: Node3D) -> void:
+	var mesh_instances: Array[MeshInstance3D] = []
+	var surfaces_by_material: Dictionary = {}
+	for child: Node in parent.get_children():
+		if not child is MeshInstance3D:
+			continue
+		var mesh_instance: MeshInstance3D = child as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface_index: int in range(mesh_instance.mesh.get_surface_count()):
+			var surface_material: Material = mesh_instance.material_override
+			if surface_material == null:
+				surface_material = mesh_instance.mesh.surface_get_material(surface_index)
+			var material_key: int = 0
+			if surface_material != null:
+				material_key = surface_material.get_instance_id()
+			var surface_entry: Dictionary
+			if surfaces_by_material.has(material_key):
+				surface_entry = surfaces_by_material[material_key]
+			else:
+				var surface_tool: SurfaceTool = SurfaceTool.new()
+				surface_tool.begin(mesh_instance.mesh.surface_get_primitive_type(surface_index))
+				surface_entry = {"tool": surface_tool, "material": surface_material}
+				surfaces_by_material[material_key] = surface_entry
+			var target_tool: SurfaceTool = surface_entry["tool"] as SurfaceTool
+			target_tool.append_from(mesh_instance.mesh, surface_index, mesh_instance.transform)
+		mesh_instances.append(mesh_instance)
+
+	for mesh_instance: MeshInstance3D in mesh_instances:
+		parent.remove_child(mesh_instance)
+		mesh_instance.free()
+	for material_key: Variant in surfaces_by_material:
+		var surface_entry: Dictionary = surfaces_by_material[material_key]
+		var surface_tool: SurfaceTool = surface_entry["tool"] as SurfaceTool
+		var combined_mesh: ArrayMesh = surface_tool.commit()
+		if combined_mesh.get_surface_count() == 0:
+			continue
+		var surface_material: Material = surface_entry["material"] as Material
+		if surface_material != null:
+			combined_mesh.surface_set_material(0, surface_material)
+		var combined_instance: MeshInstance3D = MeshInstance3D.new()
+		combined_instance.name = "MaterialBatchedPropSurface"
+		combined_instance.mesh = combined_mesh
+		combined_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(combined_instance)
+
+
+static func make_cell_door(width: float, height: float, open_angle: float = 0.0) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "HeavyCellGate_RivetedBarredDoor"
+	var steel: Material = Materials.brushed_steel()
+	var rust: Material = Materials.rusted_metal()
+	var frame_half: float = width * 0.5
+	for side: float in [-1.0, 1.0]:
+		_add_tube_between(
+			root,
+			Vector3(side * (frame_half - 0.025), 0.04, 0.0),
+			Vector3(side * (frame_half - 0.025), height, 0.0),
+			0.060,
+			rust
+		)
+		_add_tube_between(
+			root,
+			Vector3(side * (frame_half - 0.025), 0.06, 0.07),
+			Vector3(side * (frame_half - 0.025), height - 0.02, 0.07),
+			0.022,
+			steel
+		)
+	for frame_y: float in [0.045, height - 0.045]:
+		_add_tube_between(
+			root, Vector3(-frame_half, frame_y, 0.0), Vector3(frame_half, frame_y, 0.0), 0.060, rust
+		)
+	var pivot: Node3D = Node3D.new()
+	pivot.name = "FailedLockDoorLeafPivot"
+	pivot.position = Vector3(-frame_half + 0.075, 0.0, 0.045)
+	pivot.rotation.y = open_angle
+	root.add_child(pivot)
+	var leaf_width: float = width - 0.15
+	for rail_y: float in [0.12, 0.38, height * 0.5, height - 0.38, height - 0.12]:
+		_add_tube_between(
+			pivot,
+			Vector3(0.0, rail_y, 0.0),
+			Vector3(leaf_width, rail_y, 0.0),
+			0.045 if rail_y == height * 0.5 else 0.032,
+			steel
+		)
+	var bar_count: int = max(6, int(round(width / 0.19)))
+	for bar_index: int in range(bar_count + 1):
+		var bar_x: float = leaf_width * float(bar_index) / float(bar_count)
+		var bar_radius: float = 0.026 if bar_index % 2 == 0 else 0.020
+		_add_tube_between(
+			pivot,
+			Vector3(bar_x, 0.12, 0.035),
+			Vector3(bar_x, height - 0.12, 0.035),
+			bar_radius,
+			steel
+		)
+	for brace_sign: float in [-1.0, 1.0]:
+		var brace_points: PackedVector3Array = PackedVector3Array(
+			[
+				Vector3(0.08, height * 0.28, 0.04),
+				Vector3(leaf_width * 0.5, height * 0.44, 0.04),
+				Vector3(leaf_width - 0.08, height * 0.28, 0.04)
+			]
+		)
+		for point_index: int in range(brace_points.size()):
+			var point: Vector3 = brace_points[point_index]
+			point.y = height * 0.50 + (point.y - height * 0.50) * brace_sign
+			brace_points[point_index] = point
+		_add_tube_mesh(pivot, brace_points, 0.018, rust, 7, false)
+	for hinge_y: float in [0.28, height * 0.5, height - 0.28]:
+		var hinge: MeshInstance3D = MeshInstance3D.new()
+		hinge.name = "OversizedCellGateHingeBarrel"
+		hinge.mesh = _cylinder_mesh(0.052, 0.18, 12)
+		hinge.material_override = rust
+		hinge.position = Vector3(-frame_half + 0.075, hinge_y, 0.10)
+		root.add_child(hinge)
+		for bolt_side: float in [-1.0, 1.0]:
+			var bolt: MeshInstance3D = MeshInstance3D.new()
+			bolt.name = "CellGateHingeRivet"
+			bolt.mesh = _cylinder_mesh(0.027, 0.028, 8)
+			bolt.material_override = steel
+			bolt.position = Vector3(-frame_half + 0.075, hinge_y + bolt_side * 0.11, 0.13)
+			bolt.rotation.x = PI * 0.5
+			root.add_child(bolt)
+	box_piece(
+		pivot,
+		Vector3(0.22, 0.34, 0.08),
+		Vector3(leaf_width - 0.10, height * 0.56, 0.065),
+		rust,
+		Vector3.ZERO,
+		false,
+		"BrokenCellLockHousing"
+	)
+	_add_tube_between(
+		pivot,
+		Vector3(leaf_width - 0.14, height * 0.53, 0.11),
+		Vector3(leaf_width - 0.07, height * 0.65, 0.15),
+		0.022,
+		steel
+	)
+	_add_box_collider(
+		pivot,
+		Vector3(leaf_width + 0.06, height - 0.06, 0.10),
+		Vector3(leaf_width * 0.5, height * 0.5, 0.035),
+		"CellGateBlockingCollision"
+	)
+	combine_mesh_children(pivot)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_cell_bed() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "DetentionCot_TornMattressPillow_AndSteelFrame"
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	var vinyl: Material = Materials.worn_vinyl()
+	var blanket: Material = Materials.old_wood()
+	box_piece(
+		root,
+		Vector3(0.86, 0.16, 1.96),
+		Vector3(0.0, 0.62, 0.0),
+		vinyl,
+		Vector3(0.025, 0.0, -0.012),
+		false,
+		"OilStainedCellMattress"
+	)
+	box_piece(
+		root,
+		Vector3(0.78, 0.045, 1.82),
+		Vector3(0.0, 0.515, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"MattressCarrierFrame"
+	)
+	box_piece(
+		root,
+		Vector3(0.55, 0.13, 0.39),
+		Vector3(-0.06, 0.765, -0.68),
+		vinyl,
+		Vector3(0.0, 0.0, -0.06),
+		false,
+		"FlattenedCellPillow"
+	)
+	box_piece(
+		root,
+		Vector3(0.80, 0.045, 0.66),
+		Vector3(0.055, 0.724, 0.54),
+		blanket,
+		Vector3(0.035, -0.04, 0.025),
+		false,
+		"BunchedWoolBlanketAtFoot"
+	)
+	for side: float in [-0.39, 0.39]:
+		_add_tube_between(root, Vector3(side, 0.48, -0.90), Vector3(side, 0.48, 0.90), 0.035, steel)
+		for end_z: float in [-0.84, 0.84]:
+			_add_tube_between(
+				root, Vector3(side, 0.10, end_z), Vector3(side, 0.60, end_z), 0.033, steel
+			)
+			var foot: MeshInstance3D = MeshInstance3D.new()
+			foot.name = "CellCotRubberFoot"
+			foot.mesh = _cylinder_mesh(0.050, 0.095, 10)
+			foot.material_override = Materials.rubber()
+			foot.position = Vector3(side, 0.07, end_z)
+			root.add_child(foot)
+		for rail_height: float in [0.67, 0.80]:
+			_add_tube_between(
+				root,
+				Vector3(side, rail_height, -0.63),
+				Vector3(side, rail_height, 0.63),
+				0.020,
+				steel
+			)
+	for end_z: float in [-0.88, 0.88]:
+		_add_tube_between(
+			root, Vector3(-0.39, 0.50, end_z), Vector3(0.39, 0.50, end_z), 0.030, steel
+		)
+		for side: float in [-1.0, 1.0]:
+			box_piece(
+				root,
+				Vector3(0.10, 0.14, 0.11),
+				Vector3(side * 0.39, 0.55, end_z),
+				steel,
+				Vector3.ZERO,
+				false,
+				"CotCornerCasting"
+			)
+	_add_box_collider(
+		root, Vector3(0.93, 0.93, 2.06), Vector3(0.0, 0.46, 0.0), "CellCotBlockingCollision"
+	)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_stainless_toilet() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "StainlessCellToilet_FlushTankAndPipework"
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	var rust: Material = Materials.rusted_metal()
+	var bowl_mesh: ArrayMesh
+	if _mesh_cache.has("cell_toilet_bowl"):
+		bowl_mesh = _mesh_cache["cell_toilet_bowl"] as ArrayMesh
+	else:
+		bowl_mesh = _basin_mesh(0.68, 0.62, 0.19)
+		_mesh_cache["cell_toilet_bowl"] = bowl_mesh
+	var bowl: MeshInstance3D = MeshInstance3D.new()
+	bowl.name = "DeepDrawnStainlessToiletPan"
+	bowl.mesh = bowl_mesh
+	bowl.material_override = steel
+	bowl.position = Vector3(0.0, 0.39, 0.12)
+	root.add_child(bowl)
+	var pedestal: MeshInstance3D = MeshInstance3D.new()
+	pedestal.name = "StainlessToiletPedestal"
+	pedestal.mesh = _cylinder_mesh(0.23, 0.34, 20)
+	pedestal.material_override = steel
+	pedestal.position = Vector3(0.0, 0.19, 0.05)
+	root.add_child(pedestal)
+	var seat: MeshInstance3D = MeshInstance3D.new()
+	seat.name = "ToiletSeatRim"
+	seat.mesh = _torus_mesh(0.255, 0.035, 24, 7)
+	seat.material_override = dark
+	seat.position = Vector3(0.0, 0.54, 0.12)
+	root.add_child(seat)
+	var tank: MeshInstance3D = MeshInstance3D.new()
+	tank.name = "CompactWallMountedFlushCistern"
+	tank.mesh = _box_mesh(Vector3(0.56, 0.64, 0.23))
+	tank.material_override = steel
+	tank.position = Vector3(0.0, 0.91, -0.39)
+	root.add_child(tank)
+	_add_tube_between(root, Vector3(0.0, 0.60, -0.36), Vector3(0.0, 0.39, -0.20), 0.036, rust)
+	_add_tube_between(root, Vector3(-0.17, 1.08, -0.27), Vector3(0.17, 1.08, -0.27), 0.018, steel)
+	var flush_button: MeshInstance3D = MeshInstance3D.new()
+	flush_button.name = "CorrodedFlushButton"
+	flush_button.mesh = _cylinder_mesh(0.038, 0.034, 10)
+	flush_button.material_override = rust
+	flush_button.position = Vector3(0.18, 0.95, -0.255)
+	flush_button.rotation.x = PI * 0.5
+	root.add_child(flush_button)
+	_add_tube_between(root, Vector3(-0.22, 0.10, 0.05), Vector3(0.22, 0.10, 0.05), 0.024, dark)
+	_add_box_collider(
+		root, Vector3(0.70, 1.12, 0.82), Vector3(0.0, 0.54, -0.04), "CellToiletBlockingCollision"
+	)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_waiting_bench(tipped: bool = false) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "ThreeSeatEmergencyWaitingBench"
+	var steel: Material = Materials.rusted_metal()
+	var vinyl: Material = Materials.worn_vinyl()
+	var length: float = 1.82
+	box_piece(
+		root,
+		Vector3(length, 0.11, 0.46),
+		Vector3(0.0, 0.50, 0.0),
+		vinyl,
+		Vector3.ZERO,
+		false,
+		"SplitBenchSeatPad"
+	)
+	box_piece(
+		root,
+		Vector3(length, 0.56, 0.11),
+		Vector3(0.0, 0.82, -0.18),
+		vinyl,
+		Vector3(-0.06, 0.0, 0.0),
+		false,
+		"TornBenchBackPad"
+	)
+	for seat_x: float in [-0.58, 0.0, 0.58]:
+		box_piece(
+			root,
+			Vector3(0.50, 0.07, 0.39),
+			Vector3(seat_x, 0.57, 0.0),
+			Materials.old_wood(),
+			Vector3.ZERO,
+			false,
+			"CrackedBenchSlat"
+		)
+	for support_x: float in [-0.77, 0.0, 0.77]:
+		for side_z: float in [-0.17, 0.17]:
+			_add_tube_between(
+				root,
+				Vector3(support_x, 0.08, side_z),
+				Vector3(support_x, 0.49, side_z),
+				0.035,
+				steel
+			)
+		_add_tube_between(
+			root, Vector3(support_x, 0.47, -0.17), Vector3(support_x, 1.08, -0.17), 0.034, steel
+		)
+		_add_tube_between(
+			root, Vector3(support_x, 0.08, -0.17), Vector3(support_x, 0.08, 0.17), 0.032, steel
+		)
+	for arm_x: float in [-length * 0.5, length * 0.5]:
+		_add_tube_between(root, Vector3(arm_x, 0.53, 0.0), Vector3(arm_x, 0.89, 0.0), 0.045, steel)
+		_add_tube_between(
+			root, Vector3(arm_x, 0.89, -0.08), Vector3(arm_x, 0.89, 0.22), 0.045, steel
+		)
+	_add_box_collider(
+		root, Vector3(1.96, 1.10, 0.64), Vector3(0.0, 0.55, 0.0), "BenchBlockingCollision"
+	)
+	if tipped:
+		root.rotation.z = deg_to_rad(82.0)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_water_cooler() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "EmergencyWardWaterCoolerWithEmptyBottle"
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	box_piece(
+		root,
+		Vector3(0.56, 0.94, 0.50),
+		Vector3(0.0, 0.49, 0.0),
+		dark,
+		Vector3.ZERO,
+		true,
+		"CoolerCompressorCabinet"
+	)
+	box_piece(
+		root,
+		Vector3(0.50, 0.24, 0.44),
+		Vector3(0.0, 0.94, 0.0),
+		steel,
+		Vector3.ZERO,
+		false,
+		"CoolerDispensingHead"
+	)
+	var bottle: MeshInstance3D = MeshInstance3D.new()
+	bottle.name = "CloudedPolycarbonateWaterBottle"
+	bottle.mesh = _cylinder_mesh(0.285, 0.82, 20)
+	bottle.material_override = Materials.dirty_glass()
+	bottle.position = Vector3(0.0, 1.55, 0.0)
+	root.add_child(bottle)
+	var bottle_shoulder: MeshInstance3D = MeshInstance3D.new()
+	bottle_shoulder.name = "BottleShoulder"
+	var shoulder_mesh: SphereMesh = SphereMesh.new()
+	shoulder_mesh.radius = 0.285
+	shoulder_mesh.height = 0.34
+	bottle_shoulder.mesh = shoulder_mesh
+	bottle_shoulder.material_override = Materials.dirty_glass()
+	bottle_shoulder.position = Vector3(0.0, 1.98, 0.0)
+	root.add_child(bottle_shoulder)
+	var bottle_neck: MeshInstance3D = MeshInstance3D.new()
+	bottle_neck.name = "BottleNeckAndBlueCap"
+	bottle_neck.mesh = _cylinder_mesh(0.105, 0.22, 14)
+	bottle_neck.material_override = Materials.dark_steel()
+	bottle_neck.position = Vector3(0.0, 2.22, 0.0)
+	root.add_child(bottle_neck)
+	for tap_x: float in [-0.14, 0.14]:
+		var tap: MeshInstance3D = MeshInstance3D.new()
+		tap.name = "RedOrBlueCoolerTap"
+		tap.mesh = _cylinder_mesh(0.035, 0.11, 9)
+		tap.material_override = Materials.warning_paint() if tap_x < 0.0 else steel
+		tap.position = Vector3(tap_x, 0.83, 0.285)
+		tap.rotation.x = PI * 0.5
+		root.add_child(tap)
+		_add_tube_between(
+			root, Vector3(tap_x, 0.80, 0.27), Vector3(tap_x, 0.68, 0.27), 0.014, steel
+		)
+	box_piece(
+		root,
+		Vector3(0.32, 0.045, 0.28),
+		Vector3(0.0, 0.60, 0.15),
+		steel,
+		Vector3.ZERO,
+		false,
+		"DripTrayWithRaisedLip"
+	)
+	for grate_index: int in range(5):
+		box_piece(
+			root,
+			Vector3(0.018, 0.015, 0.22),
+			Vector3(-0.12 + float(grate_index) * 0.06, 0.628, 0.15),
+			dark,
+			Vector3.ZERO,
+			false,
+			"CoolerDripTrayGrate"
+		)
+	_add_tube_between(
+		root,
+		Vector3(0.24, 0.10, -0.17),
+		Vector3(0.36, 0.03, -0.45),
+		0.020,
+		Materials.cable_material()
+	)
+	_add_box_collider(
+		root, Vector3(0.68, 1.88, 0.64), Vector3(0.0, 1.02, 0.0), "WaterCoolerBlockingCollision"
+	)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_iv_stand() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "ChromeIVStand_GlassBagAndHangingLine"
+	var steel: Material = Materials.brushed_steel()
+	var dark: Material = Materials.dark_steel()
+	var bag_glass: Material = Materials.dirty_glass()
+	for spoke_index: int in range(4):
+		var angle: float = TAU * float(spoke_index) / 4.0
+		var end_point: Vector3 = Vector3(cos(angle) * 0.30, 0.11, sin(angle) * 0.30)
+		_add_tube_between(root, Vector3(0.0, 0.13, 0.0), end_point, 0.030, steel)
+		var caster: MeshInstance3D = MeshInstance3D.new()
+		caster.name = "IVStandRubberCaster"
+		caster.mesh = _torus_mesh(0.064, 0.024, 12, 6)
+		caster.material_override = Materials.rubber()
+		caster.position = end_point
+		caster.rotation.z = PI * 0.5
+		root.add_child(caster)
+	_add_tube_between(root, Vector3(0.0, 0.10, 0.0), Vector3(0.0, 1.96, 0.0), 0.036, steel)
+	_add_tube_between(root, Vector3(-0.36, 1.91, 0.0), Vector3(0.36, 1.91, 0.0), 0.027, steel)
+	for hook_x: float in [-0.34, 0.34]:
+		_add_tube_between(
+			root, Vector3(hook_x, 1.90, 0.0), Vector3(hook_x, 2.11, 0.0), 0.020, steel
+		)
+		_add_tube_between(
+			root,
+			Vector3(hook_x, 2.11, 0.0),
+			Vector3(hook_x + signf(hook_x) * 0.10, 2.16, 0.0),
+			0.018,
+			steel
+		)
+	box_piece(
+		root,
+		Vector3(0.28, 0.42, 0.08),
+		Vector3(-0.16, 1.62, 0.02),
+		bag_glass,
+		Vector3(0.0, 0.0, -0.04),
+		false,
+		"CloudedSalineIVBag"
+	)
+	box_piece(
+		root,
+		Vector3(0.22, 0.035, 0.09),
+		Vector3(-0.16, 1.84, 0.02),
+		dark,
+		Vector3.ZERO,
+		false,
+		"IVBagSealedTop"
+	)
+	var fluid: MeshInstance3D = MeshInstance3D.new()
+	fluid.name = "GreenishResidualIVFluid"
+	fluid.mesh = _box_mesh(Vector3(0.20, 0.17, 0.025))
+	fluid.material_override = Materials.chemical_fluid()
+	fluid.position = Vector3(-0.16, 1.44, 0.068)
+	root.add_child(fluid)
+	_add_tube_between(
+		root,
+		Vector3(-0.16, 1.39, 0.05),
+		Vector3(-0.16, 1.16, 0.05),
+		0.015,
+		Materials.cable_material()
+	)
+	_add_tube_between(
+		root, Vector3(-0.16, 1.16, 0.05), Vector3(-0.12, 0.94, 0.10), 0.012, bag_glass
+	)
+	var drip_chamber: MeshInstance3D = MeshInstance3D.new()
+	drip_chamber.name = "GlassIVDripChamber"
+	drip_chamber.mesh = _cylinder_mesh(0.035, 0.15, 10)
+	drip_chamber.material_override = bag_glass
+	drip_chamber.position = Vector3(-0.12, 1.02, 0.10)
+	root.add_child(drip_chamber)
+	var clamp: MeshInstance3D = MeshInstance3D.new()
+	clamp.name = "PlasticFlowRegulator"
+	clamp.mesh = _box_mesh(Vector3(0.06, 0.12, 0.035))
+	clamp.material_override = Materials.warning_paint()
+	clamp.position = Vector3(-0.16, 1.22, 0.08)
+	root.add_child(clamp)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_triage_tent() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "TemporaryMedicalTriageTent_CanvasFrame"
+	var steel: Material = Materials.rusted_metal()
+	var canvas: Material = Materials.medical_canvas()
+	var half_width: float = 1.02
+	var half_depth: float = 1.34
+	var eave_y: float = 1.52
+	var ridge_y: float = 2.24
+	for z_end: float in [-half_depth, half_depth]:
+		for side: float in [-1.0, 1.0]:
+			_add_tube_between(
+				root,
+				Vector3(side * half_width, 0.0, z_end),
+				Vector3(side * half_width, eave_y, z_end),
+				0.028,
+				steel
+			)
+			_add_tube_between(
+				root,
+				Vector3(side * half_width, eave_y, z_end),
+				Vector3(0.0, ridge_y, z_end),
+				0.032,
+				steel
+			)
+		_add_tube_between(
+			root,
+			Vector3(-half_width, eave_y, z_end),
+			Vector3(half_width, eave_y, z_end),
+			0.026,
+			steel
+		)
+	_add_tube_between(
+		root, Vector3(0.0, ridge_y, -half_depth), Vector3(0.0, ridge_y, half_depth), 0.034, steel
+	)
+	for side: float in [-1.0, 1.0]:
+		_add_tube_between(
+			root,
+			Vector3(side * half_width, eave_y, -half_depth),
+			Vector3(side * half_width, eave_y, half_depth),
+			0.026,
+			steel
+		)
+
+	var canvas_tool: SurfaceTool = SurfaceTool.new()
+	canvas_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var left_roof_a: Vector3 = Vector3(-half_width, eave_y, -half_depth)
+	var left_roof_b: Vector3 = Vector3(0.0, ridge_y, -half_depth)
+	var left_roof_c: Vector3 = Vector3(0.0, ridge_y, half_depth)
+	var left_roof_d: Vector3 = Vector3(-half_width, eave_y, half_depth)
+	_add_quad(canvas_tool, left_roof_a, left_roof_b, left_roof_c, left_roof_d, Vector3.UP)
+	var right_roof_a: Vector3 = Vector3(0.0, ridge_y, -half_depth)
+	var right_roof_b: Vector3 = Vector3(half_width, eave_y, -half_depth)
+	var right_roof_c: Vector3 = Vector3(half_width, eave_y, half_depth)
+	var right_roof_d: Vector3 = Vector3(0.0, ridge_y, half_depth)
+	_add_quad(canvas_tool, right_roof_a, right_roof_b, right_roof_c, right_roof_d, Vector3.UP)
+	var side_a: Vector3 = Vector3(-half_width, 0.03, -half_depth)
+	var side_b: Vector3 = Vector3(-half_width, eave_y, -half_depth)
+	var side_c: Vector3 = Vector3(-half_width, eave_y, half_depth)
+	var side_d: Vector3 = Vector3(-half_width, 0.03, half_depth)
+	_add_quad(canvas_tool, side_a, side_b, side_c, side_d, Vector3.RIGHT)
+	var opposite_a: Vector3 = Vector3(half_width, 0.03, half_depth)
+	var opposite_b: Vector3 = Vector3(half_width, eave_y, half_depth)
+	var opposite_c: Vector3 = Vector3(half_width, eave_y, -half_depth)
+	var opposite_d: Vector3 = Vector3(half_width, 0.03, -half_depth)
+	_add_quad(canvas_tool, opposite_a, opposite_b, opposite_c, opposite_d, Vector3.LEFT)
+	var back_left: Vector3 = Vector3(-half_width, 0.02, -half_depth)
+	var back_right: Vector3 = Vector3(half_width, 0.02, -half_depth)
+	var back_peak: Vector3 = Vector3(0.0, ridge_y, -half_depth)
+	_add_triangle(canvas_tool, back_left, back_peak, back_right, Vector3.FORWARD)
+	for front_side: float in [-1.0, 1.0]:
+		var front_bottom_outer: Vector3 = Vector3(front_side * half_width, 0.02, half_depth)
+		var front_eave: Vector3 = Vector3(front_side * half_width, eave_y, half_depth)
+		var front_peak: Vector3 = Vector3(0.0, ridge_y, half_depth)
+		var front_inner_bottom: Vector3 = Vector3(front_side * 0.42, 0.02, half_depth)
+		var front_inner_eave: Vector3 = Vector3(front_side * 0.42, eave_y, half_depth)
+		_add_quad(
+			canvas_tool,
+			front_bottom_outer,
+			front_eave,
+			front_inner_eave,
+			front_inner_bottom,
+			Vector3.BACK
+		)
+		_add_triangle(canvas_tool, front_inner_eave, front_peak, front_eave, Vector3.BACK)
+	var canvas_mesh: MeshInstance3D = MeshInstance3D.new()
+	canvas_mesh.name = "StainedCanvasRoofAndPrivacyCurtains"
+	canvas_mesh.mesh = canvas_tool.commit()
+	canvas_mesh.material_override = canvas
+	canvas_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(canvas_mesh)
+	for tie_z: float in [-half_depth, half_depth]:
+		for tie_x: float in [-half_width, half_width]:
+			_add_tube_between(
+				root,
+				Vector3(tie_x, eave_y - 0.02, tie_z),
+				Vector3(tie_x * 0.84, eave_y - 0.20, tie_z),
+				0.018,
+				Materials.dark_steel()
+			)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_utility_bucket(tipped: bool = false) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "DentedEnamelUtilityBucket"
+	var metal: Material = Materials.rusted_metal()
+	var shell: MeshInstance3D = MeshInstance3D.new()
+	shell.name = "BucketTaperedMetalBody"
+	shell.mesh = _cylinder_mesh(0.23, 0.39, 18)
+	shell.material_override = Materials.warning_paint()
+	shell.position = Vector3(0.0, 0.22, 0.0)
+	root.add_child(shell)
+	var base: MeshInstance3D = MeshInstance3D.new()
+	base.name = "BucketBottomDisk"
+	base.mesh = _cylinder_mesh(0.205, 0.035, 18)
+	base.material_override = metal
+	base.position = Vector3(0.0, 0.035, 0.0)
+	root.add_child(base)
+	var rim: MeshInstance3D = MeshInstance3D.new()
+	rim.name = "RolledBucketRim"
+	rim.mesh = _torus_mesh(0.225, 0.027, 18, 6)
+	rim.material_override = metal
+	rim.position = Vector3(0.0, 0.42, 0.0)
+	root.add_child(rim)
+	_add_tube_between(root, Vector3(-0.22, 0.42, 0.0), Vector3(-0.22, 0.58, 0.0), 0.018, metal)
+	_add_tube_between(root, Vector3(-0.22, 0.58, 0.0), Vector3(0.22, 0.58, 0.0), 0.018, metal)
+	_add_tube_between(root, Vector3(0.22, 0.58, 0.0), Vector3(0.22, 0.42, 0.0), 0.018, metal)
+	if tipped:
+		root.rotation.z = deg_to_rad(84.0)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_paper_scatter(count: int, seed: int = 1) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "ScatteredWaterDamagedCaseFilesAndIntakeForms"
+	if count <= 0:
+		return root
+
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	var paper_tool: SurfaceTool = SurfaceTool.new()
+	paper_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for paper_index: int in range(count):
+		var half_width: float = rng.randf_range(0.115, 0.165)
+		var half_depth: float = rng.randf_range(0.13, 0.18)
+		var center_x: float = rng.randf_range(-0.42, 0.42)
+		var center_z: float = rng.randf_range(-0.15, 0.15)
+		var paper_yaw: float = rng.randf_range(-PI, PI)
+		var paper_y: float = 0.0015 + float(paper_index) * 0.00018
+		var folded_corner: float = rng.randf_range(0.001, 0.0035)
+		var page_corners: PackedVector3Array = PackedVector3Array(
+			[
+				Vector3(-half_width, paper_y, -half_depth),
+				Vector3(-half_width, paper_y, half_depth),
+				Vector3(half_width, paper_y + folded_corner, half_depth),
+				Vector3(half_width, paper_y, -half_depth)
+			]
+		)
+		for corner_index: int in range(page_corners.size()):
+			page_corners[corner_index] = (
+				page_corners[corner_index].rotated(Vector3.UP, paper_yaw)
+				+ Vector3(center_x, 0.0, center_z)
+			)
+		var page_normal: Vector3 = (
+			(page_corners[1] - page_corners[0])
+			. cross(page_corners[2] - page_corners[0])
+			. normalized()
+		)
+		var paper_tone: float = rng.randf_range(0.78, 1.0)
+		var paper_color: Color = Color(
+			paper_tone, paper_tone * rng.randf_range(0.88, 0.98), paper_tone * 0.78, 1.0
+		)
+		_add_colored_quad(
+			paper_tool,
+			page_corners[0],
+			page_corners[1],
+			page_corners[2],
+			page_corners[3],
+			page_normal,
+			paper_color,
+			Vector2(1.0, 1.0)
+		)
+
+		var text_line_count: int = rng.randi_range(2, 4)
+		for line_index: int in range(text_line_count):
+			var line_z: float = lerpf(
+				-half_depth * 0.58,
+				half_depth * 0.58,
+				float(line_index + 1) / float(text_line_count + 1)
+			)
+			var line_left: float = rng.randf_range(-half_width * 0.68, -half_width * 0.24)
+			var line_right: float = rng.randf_range(half_width * 0.18, half_width * 0.72)
+			var line_half_height: float = rng.randf_range(0.0012, 0.0028)
+			var line_y: float = paper_y + folded_corner * 0.38 + 0.0008
+			var ink: Color = Color(0.18, 0.19, 0.16, rng.randf_range(0.70, 0.96))
+			var text_corners: PackedVector3Array = PackedVector3Array(
+				[
+					Vector3(line_left, line_y, line_z - line_half_height),
+					Vector3(line_left, line_y, line_z + line_half_height),
+					Vector3(line_right, line_y, line_z + line_half_height),
+					Vector3(line_right, line_y, line_z - line_half_height)
+				]
+			)
+			for corner_index: int in range(text_corners.size()):
+				text_corners[corner_index] = (
+					text_corners[corner_index].rotated(Vector3.UP, paper_yaw)
+					+ Vector3(center_x, 0.0, center_z)
+				)
+			_add_colored_quad(
+				paper_tool,
+				text_corners[0],
+				text_corners[1],
+				text_corners[2],
+				text_corners[3],
+				Vector3.UP,
+				ink,
+				Vector2(1.0, 1.0)
+			)
+
+	var paper_instance: MeshInstance3D = MeshInstance3D.new()
+	paper_instance.name = "BatchedYellowedPaperPagesWithPenciledNotes"
+	paper_instance.mesh = paper_tool.commit()
+	paper_instance.material_override = Materials.aged_paper()
+	paper_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(paper_instance)
+	return root
+
+
+static func make_lab_microscope() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "1940sLaboratoryMicroscope_BrassFocusKnobs"
+	var dark: Material = Materials.dark_steel()
+	var steel: Material = Materials.brushed_steel()
+	var brass: Material = Materials.warning_paint()
+	box_piece(
+		root,
+		Vector3(0.54, 0.10, 0.46),
+		Vector3(0.0, 0.08, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"CastMicroscopeFoot"
+	)
+	box_piece(
+		root,
+		Vector3(0.18, 0.62, 0.15),
+		Vector3(0.08, 0.40, -0.08),
+		steel,
+		Vector3(0.0, 0.0, -0.12),
+		false,
+		"MicroscopeStandColumn"
+	)
+	box_piece(
+		root,
+		Vector3(0.44, 0.055, 0.36),
+		Vector3(0.0, 0.30, 0.10),
+		steel,
+		Vector3.ZERO,
+		false,
+		"BlackenedSpecimenStage"
+	)
+	_add_tube_between(root, Vector3(-0.17, 0.34, 0.0), Vector3(0.17, 0.34, 0.0), 0.018, brass)
+	_add_tube_between(root, Vector3(0.13, 0.63, -0.11), Vector3(0.13, 0.94, 0.13), 0.075, dark)
+	_add_tube_between(root, Vector3(0.13, 0.94, 0.13), Vector3(0.13, 1.04, 0.18), 0.064, steel)
+	_add_tube_between(root, Vector3(0.13, 1.02, 0.18), Vector3(0.13, 1.17, 0.22), 0.047, dark)
+	for knob_side: float in [-1.0, 1.0]:
+		var knob: MeshInstance3D = MeshInstance3D.new()
+		knob.name = "CoarseFocusKnob"
+		knob.mesh = _cylinder_mesh(0.12, 0.075, 14)
+		knob.material_override = brass
+		knob.position = Vector3(0.28, 0.52, -0.04)
+		knob.rotation.z = PI * 0.5
+		knob.scale.x = 0.60 if knob_side < 0.0 else 1.0
+		root.add_child(knob)
+	var mirror: MeshInstance3D = MeshInstance3D.new()
+	mirror.name = "MicroscopeCondenserMirror"
+	mirror.mesh = _cylinder_mesh(0.14, 0.028, 16)
+	mirror.material_override = steel
+	mirror.position = Vector3(0.0, 0.24, 0.12)
+	mirror.rotation.x = PI * 0.5
+	root.add_child(mirror)
+	_add_box_collider(
+		root, Vector3(0.62, 1.20, 0.54), Vector3(0.0, 0.58, 0.0), "MicroscopeDeskCollision"
+	)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_lab_flask() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "CloudedErlenmeyerFlask_WithMurkGreenSample"
+	var glass: Material = Materials.dirty_glass()
+	var bulb: MeshInstance3D = MeshInstance3D.new()
+	bulb.name = "RoundFlaskBody"
+	var bulb_mesh: SphereMesh = SphereMesh.new()
+	bulb_mesh.radius = 0.25
+	bulb_mesh.height = 0.42
+	bulb.mesh = bulb_mesh
+	bulb.material_override = glass
+	bulb.position = Vector3(0.0, 0.22, 0.0)
+	root.add_child(bulb)
+	var neck: MeshInstance3D = MeshInstance3D.new()
+	neck.name = "FlaskLongNeck"
+	neck.mesh = _cylinder_mesh(0.075, 0.29, 14)
+	neck.material_override = glass
+	neck.position = Vector3(0.0, 0.53, 0.0)
+	root.add_child(neck)
+	var collar: MeshInstance3D = MeshInstance3D.new()
+	collar.name = "FlaskGroundRim"
+	collar.mesh = _torus_mesh(0.082, 0.018, 16, 6)
+	collar.material_override = Materials.brushed_steel()
+	collar.position = Vector3(0.0, 0.69, 0.0)
+	root.add_child(collar)
+	var stopper: MeshInstance3D = MeshInstance3D.new()
+	stopper.name = "WaxedCorkStopper"
+	stopper.mesh = _cylinder_mesh(0.062, 0.11, 12)
+	stopper.material_override = Materials.old_wood()
+	stopper.position = Vector3(0.0, 0.74, 0.0)
+	root.add_child(stopper)
+	var fluid: MeshInstance3D = MeshInstance3D.new()
+	fluid.name = "MurkGreenChemicalSample"
+	var fluid_mesh: SphereMesh = SphereMesh.new()
+	fluid_mesh.radius = 0.18
+	fluid_mesh.height = 0.22
+	fluid.mesh = fluid_mesh
+	fluid.scale = Vector3(1.0, 0.70, 1.0)
+	fluid.material_override = Materials.chemical_fluid()
+	fluid.position = Vector3(0.0, 0.14, 0.0)
+	root.add_child(fluid)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_archive_shelf(width: float, height: float, depth: float) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "PharmacyAndRecordsShelving_RivetedMetal"
+	var steel: Material = Materials.rusted_metal()
+	var dark: Material = Materials.dark_steel()
+	for x_side: float in [-1.0, 1.0]:
+		for z_side: float in [-1.0, 1.0]:
+			_add_tube_between(
+				root,
+				Vector3(x_side * (width * 0.5 - 0.06), 0.06, z_side * (depth * 0.5 - 0.06)),
+				Vector3(x_side * (width * 0.5 - 0.06), height, z_side * (depth * 0.5 - 0.06)),
+				0.035,
+				steel
+			)
+	box_piece(
+		root,
+		Vector3(width - 0.10, height - 0.16, 0.045),
+		Vector3(0.0, height * 0.5, -depth * 0.5 + 0.03),
+		dark,
+		Vector3.ZERO,
+		false,
+		"PerforatedShelfBacking"
+	)
+	for shelf_index: int in range(4):
+		var shelf_y: float = 0.12 + float(shelf_index) * (height - 0.28) / 3.0
+		box_piece(
+			root,
+			Vector3(width, 0.075, depth),
+			Vector3(0.0, shelf_y, 0.0),
+			steel,
+			Vector3.ZERO,
+			false,
+			"BentMetalShelfDeck"
+		)
+		_add_tube_between(
+			root,
+			Vector3(-width * 0.5, shelf_y + 0.065, depth * 0.5),
+			Vector3(width * 0.5, shelf_y + 0.065, depth * 0.5),
+			0.025,
+			dark
+		)
+		for binder_index: int in range(5):
+			var binder_x: float = -width * 0.38 + float(binder_index) * width * 0.19
+			var binder_height: float = 0.32 + float((binder_index + shelf_index) % 3) * 0.08
+			var binder_material: Material = (
+				Materials.old_wood() if binder_index % 2 == 0 else Materials.chipped_paint()
+			)
+			box_piece(
+				root,
+				Vector3(0.21, binder_height, 0.34),
+				Vector3(binder_x, shelf_y + 0.055 + binder_height * 0.5, 0.0),
+				binder_material,
+				Vector3(0.0, 0.0, float(binder_index % 2) * 0.025),
+				false,
+				"WaterDamagedMedicalBinderOrDrugCrate"
+			)
+			box_piece(
+				root,
+				Vector3(0.045, 0.045, 0.025),
+				Vector3(binder_x, shelf_y + 0.12, depth * 0.18),
+				Materials.warning_paint(),
+				Vector3.ZERO,
+				false,
+				"BinderIndexTab"
+			)
+	_add_box_collider(
+		root,
+		Vector3(width + 0.10, height, depth + 0.10),
+		Vector3(0.0, height * 0.5, 0.0),
+		"ArchiveShelfBlockingCollision"
+	)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_broken_window_frame(width: float, height: float) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "BrokenUpperWindow_RustedFrameAndJaggedGlass"
+	var frame: Material = Materials.rusted_metal()
+	var dark: Material = Materials.dark_steel()
+	var glass: Material = Materials.dirty_glass()
+	box_piece(
+		root,
+		Vector3(width, 0.13, 0.15),
+		Vector3(0.0, height * 0.5, 0.0),
+		frame,
+		Vector3.ZERO,
+		false,
+		"BrokenWindowHeadFrame"
+	)
+	box_piece(
+		root,
+		Vector3(width, 0.15, 0.18),
+		Vector3(0.0, -height * 0.5, 0.04),
+		frame,
+		Vector3.ZERO,
+		false,
+		"RainStreakedWindowSill"
+	)
+	for side: float in [-1.0, 1.0]:
+		box_piece(
+			root,
+			Vector3(0.14, height, 0.15),
+			Vector3(side * (width * 0.5 - 0.07), 0.0, 0.0),
+			frame,
+			Vector3.ZERO,
+			false,
+			"TwistedWindowJamb"
+		)
+	for bar_x: float in [-width * 0.25, 0.0, width * 0.25]:
+		_add_tube_between(
+			root,
+			Vector3(bar_x, -height * 0.46, 0.08),
+			Vector3(bar_x + 0.14, height * 0.45, 0.08),
+			0.022,
+			frame
+		)
+	_add_tube_between(
+		root, Vector3(-width * 0.48, 0.18, 0.09), Vector3(width * 0.46, 0.18, 0.09), 0.018, dark
+	)
+	_add_triangle_shard(
+		root,
+		Vector3(-width * 0.42, height * 0.33, 0.12),
+		Vector3(-width * 0.20, height * 0.39, 0.12),
+		Vector3(-width * 0.34, height * 0.10, 0.12),
+		glass
+	)
+	_add_triangle_shard(
+		root,
+		Vector3(width * 0.28, -height * 0.04, 0.12),
+		Vector3(width * 0.43, height * 0.22, 0.12),
+		Vector3(width * 0.18, height * 0.18, 0.12),
+		glass
+	)
+	_add_triangle_shard(
+		root,
+		Vector3(-width * 0.38, -height * 0.36, 0.12),
+		Vector3(-width * 0.16, -height * 0.22, 0.12),
+		Vector3(-width * 0.30, -height * 0.46, 0.12),
+		glass
+	)
+	_add_triangle_shard(
+		root,
+		Vector3(width * 0.12, height * 0.38, 0.12),
+		Vector3(width * 0.34, height * 0.43, 0.12),
+		Vector3(width * 0.23, height * 0.19, 0.12),
+		glass
+	)
+	for bolt_x: float in [-width * 0.5 + 0.12, width * 0.5 - 0.12]:
+		for bolt_y: float in [-height * 0.42, height * 0.42]:
+			var bolt: MeshInstance3D = MeshInstance3D.new()
+			bolt.name = "BrokenWindowFrameBolt"
+			bolt.mesh = _cylinder_mesh(0.027, 0.025, 8)
+			bolt.material_override = dark
+			bolt.position = Vector3(bolt_x, bolt_y, 0.10)
+			bolt.rotation.x = PI * 0.5
+			root.add_child(bolt)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_service_awning(width: float, depth: float) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "BentCorrugatedServiceAwning_WithDripEdge"
+	var steel: Material = Materials.rusted_metal()
+	var dark: Material = Materials.dark_steel()
+	var outer_z: float = depth * 0.5
+	box_piece(
+		root,
+		Vector3(width, 0.12, depth),
+		Vector3(0.0, -0.08, 0.0),
+		steel,
+		Vector3(0.075, 0.0, 0.0),
+		true,
+		"CorrugatedRainCanopy"
+	)
+	for rib_index: int in range(13):
+		var x_position: float = -width * 0.48 + float(rib_index) * width * 0.08
+		_add_tube_between(
+			root,
+			Vector3(x_position, 0.0, -depth * 0.48),
+			Vector3(x_position, -0.17, outer_z),
+			0.018,
+			dark
+		)
+	for side_x: float in [-1.0, 1.0]:
+		var post_x: float = side_x * (width * 0.5 - 0.12)
+		_add_tube_between(
+			root,
+			Vector3(post_x, -0.18, outer_z - 0.08),
+			Vector3(post_x, -2.68, outer_z - 0.08),
+			0.060,
+			steel
+		)
+		_add_tube_between(
+			root,
+			Vector3(post_x, -0.16, -depth * 0.42),
+			Vector3(post_x, -0.56, outer_z),
+			0.042,
+			dark
+		)
+		for post_z: float in [-depth * 0.42, outer_z - 0.08]:
+			box_piece(
+				root,
+				Vector3(0.18, 0.10, 0.18),
+				Vector3(post_x, -2.68, post_z),
+				dark,
+				Vector3.ZERO,
+				false,
+				"AwningFootPlate"
+			)
+	_add_tube_between(
+		root,
+		Vector3(-width * 0.5, -0.17, outer_z),
+		Vector3(width * 0.5, -0.17, outer_z),
+		0.050,
+		steel
+	)
+	for drip_x: float in [-width * 0.35, -width * 0.12, width * 0.11, width * 0.34]:
+		_add_tube_between(
+			root,
+			Vector3(drip_x, -0.12, outer_z),
+			Vector3(drip_x, -0.56, outer_z + 0.01),
+			0.012,
+			Materials.dirty_glass()
+		)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_lobby_column(height: float) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "StJudeFlutedLimestoneLobbyColumn"
+	var stone: Material = Materials.exposed_plaster()
+	var paint: Material = Materials.chipped_paint()
+	var rust: Material = Materials.rusted_metal()
+	var shaft_height: float = height - 0.92
+	for base_y: float in [0.12, 0.26]:
+		var base: MeshInstance3D = MeshInstance3D.new()
+		base.name = "ColumnMouldedPlinth"
+		base.mesh = _cylinder_mesh(0.54 if base_y < 0.2 else 0.46, 0.16, 20)
+		base.material_override = paint if base_y < 0.2 else stone
+		base.position = Vector3(0.0, base_y, 0.0)
+		root.add_child(base)
+	var shaft: MeshInstance3D = MeshInstance3D.new()
+	shaft.name = "CrackedColumnShaft"
+	shaft.mesh = _cylinder_mesh(0.34, shaft_height, 24)
+	shaft.material_override = stone
+	shaft.position = Vector3(0.0, 0.43 + shaft_height * 0.5, 0.0)
+	root.add_child(shaft)
+	for flute_index: int in range(12):
+		var angle: float = TAU * float(flute_index) / 12.0
+		var radius: float = 0.342
+		var start: Vector3 = Vector3(cos(angle) * radius, 0.42, sin(angle) * radius)
+		var end: Vector3 = Vector3(cos(angle) * radius, height - 0.48, sin(angle) * radius)
+		_add_tube_between(root, start, end, 0.018, rust)
+	var capital: MeshInstance3D = MeshInstance3D.new()
+	capital.name = "ColumnLeafCapital"
+	capital.mesh = _cylinder_mesh(0.48, 0.18, 20)
+	capital.material_override = paint
+	capital.position = Vector3(0.0, height - 0.34, 0.0)
+	root.add_child(capital)
+	var abacus: MeshInstance3D = MeshInstance3D.new()
+	abacus.name = "ColumnSquareAbacus"
+	abacus.mesh = _box_mesh(Vector3(1.12, 0.18, 1.12))
+	abacus.material_override = stone
+	abacus.position = Vector3(0.0, height - 0.12, 0.0)
+	root.add_child(abacus)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_emergency_electrical_panel() -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "OpenHighVoltageSwitchboard_ExposedBusAndArcingWires"
+	var dark: Material = Materials.dark_steel()
+	var steel: Material = Materials.brushed_steel()
+	var rust: Material = Materials.rusted_metal()
+	box_piece(
+		root,
+		Vector3(0.86, 1.18, 0.24),
+		Vector3(0.0, 0.0, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"SwitchboardBackBox"
+	)
+	box_piece(
+		root,
+		Vector3(0.70, 1.00, 0.055),
+		Vector3(0.0, 0.0, 0.15),
+		rust,
+		Vector3.ZERO,
+		false,
+		"InnerCopperBusPlate"
+	)
+	for cable_x: float in [-0.24, -0.08, 0.08, 0.24]:
+		_add_tube_between(
+			root,
+			Vector3(cable_x, -0.46, 0.21),
+			Vector3(cable_x, 0.44, 0.21),
+			0.025,
+			Materials.cable_material()
+		)
+		var fuse: MeshInstance3D = MeshInstance3D.new()
+		fuse.name = "BrokenCeramicFuse"
+		fuse.mesh = _cylinder_mesh(0.042, 0.22, 10)
+		fuse.material_override = steel
+		fuse.position = Vector3(cable_x, 0.18, 0.24)
+		fuse.rotation.z = PI * 0.5
+		root.add_child(fuse)
+	for wire_index: int in range(5):
+		var wire_x: float = -0.29 + float(wire_index) * 0.14
+		var wire_points: PackedVector3Array = PackedVector3Array(
+			[
+				Vector3(wire_x, -0.46, 0.27),
+				Vector3(wire_x + 0.06, -0.20, 0.32),
+				Vector3(wire_x - 0.07, 0.10, 0.30),
+				Vector3(wire_x + 0.09, 0.36, 0.29)
+			]
+		)
+		_add_tube_mesh(root, wire_points, 0.012, Materials.warning_paint(), 6, false)
+	var open_door: Node3D = Node3D.new()
+	open_door.name = "HingedPanelDoorHangingOpen"
+	open_door.position = Vector3(-0.44, 0.0, 0.18)
+	open_door.rotation.y = 0.92
+	root.add_child(open_door)
+	box_piece(
+		open_door,
+		Vector3(0.78, 1.12, 0.075),
+		Vector3(0.39, 0.0, 0.0),
+		dark,
+		Vector3.ZERO,
+		false,
+		"BentOpenPanelDoor"
+	)
+	box_piece(
+		open_door,
+		Vector3(0.66, 0.12, 0.035),
+		Vector3(0.39, 0.0, 0.045),
+		rust,
+		Vector3.ZERO,
+		false,
+		"PanelDoorWarningStripe"
+	)
+	for bolt_x: float in [-0.33, 0.33]:
+		for bolt_y: float in [-0.46, 0.46]:
+			var bolt: MeshInstance3D = MeshInstance3D.new()
+			bolt.name = "SwitchboardCornerFastener"
+			bolt.mesh = _cylinder_mesh(0.025, 0.024, 8)
+			bolt.material_override = steel
+			bolt.position = Vector3(bolt_x, bolt_y, 0.20)
+			bolt.rotation.x = PI * 0.5
+			root.add_child(bolt)
+	combine_mesh_children(open_door)
+	combine_mesh_children(root)
+	return root
+
+
+static func make_handwritten_graffiti(
+	text_value: String, panel_width: float, panel_height: float, seed: int
+) -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	var upper_text: String = text_value.to_upper()
+	var visible_characters: int = 0
+	for character_index: int in range(upper_text.length()):
+		if upper_text.substr(character_index, 1) != " ":
+			visible_characters += 1
+	var cell_width: float = (
+		panel_width / float(max(visible_characters, 1) + upper_text.count(" ") * 0.55)
+	)
+	var cursor_x: float = -panel_width * 0.5
+	var letter_height: float = panel_height * 0.78
+	var baseline_y: float = -panel_height * 0.05
+	var pigment: Color = Color(1.0, 0.92, 0.87, 1.0)
+	var stroke_index: int = 0
+
+	for character_index: int in range(upper_text.length()):
+		var symbol: String = upper_text.substr(character_index, 1)
+		if symbol == " ":
+			cursor_x += cell_width * 0.55
+			continue
+		var glyph_width: float = cell_width * rng.randf_range(0.73, 0.92)
+		var glyph_height: float = letter_height * rng.randf_range(0.88, 1.07)
+		var glyph_jitter: float = rng.randf_range(-0.035, 0.035) * cell_width
+		var glyph_slant: float = rng.randf_range(-0.10, 0.10)
+		var glyph_paths: Array[PackedVector2Array] = _graffiti_glyph_strokes(symbol)
+		for glyph_path: PackedVector2Array in glyph_paths:
+			var smoothed: PackedVector2Array = _smooth_graffiti_path(glyph_path, 4)
+			var mapped: PackedVector2Array = PackedVector2Array()
+			for point_index: int in range(smoothed.size()):
+				var point: Vector2 = smoothed[point_index]
+				var jitter_x: float = rng.randf_range(-0.012, 0.012) * cell_width
+				var jitter_y: float = rng.randf_range(-0.016, 0.016) * letter_height
+				var mapped_x: float = cursor_x + glyph_jitter + point.x * glyph_width + jitter_x
+				var mapped_y: float = (
+					baseline_y
+					+ (0.46 - point.y) * glyph_height
+					+ glyph_slant * point.x * glyph_height
+					+ jitter_y
+				)
+				mapped.append(Vector2(mapped_x, mapped_y))
+			_add_variable_width_stroke(
+				tool,
+				mapped,
+				letter_height * rng.randf_range(0.032, 0.054),
+				stroke_index,
+				pigment,
+				panel_width,
+				panel_height
+			)
+			stroke_index += 1
+		cursor_x += cell_width * rng.randf_range(0.92, 1.10)
+
+	var drip_count: int = max(4, int(round(visible_characters * 0.70)))
+	for drip_index: int in range(drip_count):
+		var drip_x: float = rng.randf_range(-panel_width * 0.46, panel_width * 0.46)
+		var drip_start_y: float = rng.randf_range(-panel_height * 0.12, panel_height * 0.24)
+		var drip_length: float = rng.randf_range(panel_height * 0.18, panel_height * 0.68)
+		var drip_points: PackedVector2Array = PackedVector2Array(
+			[
+				Vector2(drip_x, drip_start_y),
+				Vector2(drip_x + rng.randf_range(-0.025, 0.025), drip_start_y - drip_length * 0.28),
+				Vector2(drip_x + rng.randf_range(-0.035, 0.035), drip_start_y - drip_length * 0.72),
+				Vector2(drip_x + rng.randf_range(-0.045, 0.045), drip_start_y - drip_length)
+			]
+		)
+		_add_variable_width_stroke(
+			tool,
+			_smooth_graffiti_path(drip_points, 5),
+			panel_height * rng.randf_range(0.012, 0.024),
+			stroke_index + drip_index,
+			pigment,
+			panel_width,
+			panel_height
+		)
+
+	for splatter_index: int in range(max(8, visible_characters * 2)):
+		var splatter_center: Vector2 = Vector2(
+			rng.randf_range(-panel_width * 0.50, panel_width * 0.50),
+			rng.randf_range(-panel_height * 0.50, panel_height * 0.50)
+		)
+		var splatter_radius: float = rng.randf_range(panel_height * 0.008, panel_height * 0.035)
+		var splatter_vertices: int = rng.randi_range(5, 9)
+		var color_variation: float = rng.randf_range(0.72, 1.0)
+		for vertex_index: int in range(splatter_vertices):
+			var angle0: float = TAU * float(vertex_index) / float(splatter_vertices)
+			var angle1: float = TAU * float(vertex_index + 1) / float(splatter_vertices)
+			var radius0: float = splatter_radius * rng.randf_range(0.70, 1.18)
+			var radius1: float = splatter_radius * rng.randf_range(0.70, 1.18)
+			var point0: Vector2 = splatter_center + Vector2(cos(angle0), sin(angle0)) * radius0
+			var point1: Vector2 = splatter_center + Vector2(cos(angle1), sin(angle1)) * radius1
+			_add_graffiti_triangle(
+				tool,
+				Vector3(splatter_center.x, splatter_center.y, 0.006),
+				Vector3(point0.x, point0.y, 0.006),
+				Vector3(point1.x, point1.y, 0.006),
+				Color(color_variation, color_variation * 0.90, color_variation * 0.86, 1.0),
+				panel_width,
+				panel_height
+			)
+	return tool.commit()
+
+
+static func _graffiti_glyph_strokes(symbol: String) -> Array[PackedVector2Array]:
+	var paths: Array[PackedVector2Array] = []
+	match symbol:
+		"A":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.04, 0.96),
+						Vector2(0.40, 0.12),
+						Vector2(0.58, 0.06),
+						Vector2(0.96, 0.96)
+					]
+				)
+			)
+			paths.append(PackedVector2Array([Vector2(0.20, 0.62), Vector2(0.80, 0.58)]))
+		"B":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.12, 0.98),
+						Vector2(0.14, 0.05),
+						Vector2(0.58, 0.04),
+						Vector2(0.86, 0.16),
+						Vector2(0.82, 0.40),
+						Vector2(0.55, 0.50),
+						Vector2(0.15, 0.50)
+					]
+				)
+			)
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.48, 0.50),
+						Vector2(0.83, 0.56),
+						Vector2(0.93, 0.78),
+						Vector2(0.76, 0.96),
+						Vector2(0.12, 0.98)
+					]
+				)
+			)
+		"C":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.94, 0.17),
+						Vector2(0.68, 0.04),
+						Vector2(0.34, 0.08),
+						Vector2(0.10, 0.32),
+						Vector2(0.09, 0.70),
+						Vector2(0.34, 0.94),
+						Vector2(0.72, 0.96),
+						Vector2(0.97, 0.80)
+					]
+				)
+			)
+		"D":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.12, 0.98),
+						Vector2(0.12, 0.05),
+						Vector2(0.48, 0.07),
+						Vector2(0.80, 0.22),
+						Vector2(0.95, 0.52),
+						Vector2(0.78, 0.82),
+						Vector2(0.48, 0.96),
+						Vector2(0.12, 0.98)
+					]
+				)
+			)
+		"E":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.88, 0.06),
+						Vector2(0.14, 0.08),
+						Vector2(0.13, 0.96),
+						Vector2(0.92, 0.94)
+					]
+				)
+			)
+			paths.append(PackedVector2Array([Vector2(0.16, 0.52), Vector2(0.73, 0.50)]))
+		"F":
+			paths.append(
+				PackedVector2Array([Vector2(0.14, 0.98), Vector2(0.14, 0.08), Vector2(0.94, 0.05)])
+			)
+			paths.append(PackedVector2Array([Vector2(0.16, 0.50), Vector2(0.73, 0.48)]))
+		"G":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.92, 0.18),
+						Vector2(0.66, 0.05),
+						Vector2(0.34, 0.09),
+						Vector2(0.10, 0.34),
+						Vector2(0.11, 0.73),
+						Vector2(0.36, 0.95),
+						Vector2(0.75, 0.94),
+						Vector2(0.94, 0.76),
+						Vector2(0.91, 0.55),
+						Vector2(0.61, 0.56)
+					]
+				)
+			)
+		"H":
+			paths.append(PackedVector2Array([Vector2(0.14, 0.06), Vector2(0.12, 0.96)]))
+			paths.append(PackedVector2Array([Vector2(0.90, 0.04), Vector2(0.86, 0.98)]))
+			paths.append(PackedVector2Array([Vector2(0.14, 0.53), Vector2(0.88, 0.49)]))
+		"I":
+			paths.append(PackedVector2Array([Vector2(0.26, 0.08), Vector2(0.77, 0.06)]))
+			paths.append(PackedVector2Array([Vector2(0.52, 0.08), Vector2(0.48, 0.94)]))
+			paths.append(PackedVector2Array([Vector2(0.22, 0.94), Vector2(0.80, 0.92)]))
+		"J":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.34, 0.08),
+						Vector2(0.88, 0.06),
+						Vector2(0.86, 0.74),
+						Vector2(0.66, 0.96),
+						Vector2(0.32, 0.90),
+						Vector2(0.14, 0.72)
+					]
+				)
+			)
+		"K":
+			paths.append(PackedVector2Array([Vector2(0.14, 0.05), Vector2(0.12, 0.97)]))
+			paths.append(
+				PackedVector2Array([Vector2(0.88, 0.07), Vector2(0.18, 0.54), Vector2(0.93, 0.97)])
+			)
+		"L":
+			paths.append(
+				PackedVector2Array([Vector2(0.16, 0.06), Vector2(0.14, 0.95), Vector2(0.93, 0.94)])
+			)
+		"M":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.08, 0.96),
+						Vector2(0.12, 0.08),
+						Vector2(0.50, 0.60),
+						Vector2(0.88, 0.07),
+						Vector2(0.94, 0.98)
+					]
+				)
+			)
+		"N":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.13, 0.97),
+						Vector2(0.15, 0.06),
+						Vector2(0.88, 0.95),
+						Vector2(0.91, 0.05)
+					]
+				)
+			)
+		"O":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.53, 0.04),
+						Vector2(0.23, 0.10),
+						Vector2(0.08, 0.40),
+						Vector2(0.11, 0.72),
+						Vector2(0.34, 0.95),
+						Vector2(0.68, 0.92),
+						Vector2(0.91, 0.65),
+						Vector2(0.90, 0.34),
+						Vector2(0.72, 0.08),
+						Vector2(0.53, 0.04)
+					]
+				)
+			)
+		"P":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.14, 0.98),
+						Vector2(0.15, 0.06),
+						Vector2(0.65, 0.05),
+						Vector2(0.92, 0.22),
+						Vector2(0.85, 0.48),
+						Vector2(0.58, 0.57),
+						Vector2(0.16, 0.55)
+					]
+				)
+			)
+		"Q":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.53, 0.04),
+						Vector2(0.23, 0.10),
+						Vector2(0.08, 0.40),
+						Vector2(0.11, 0.72),
+						Vector2(0.34, 0.95),
+						Vector2(0.68, 0.92),
+						Vector2(0.91, 0.65),
+						Vector2(0.90, 0.34),
+						Vector2(0.72, 0.08),
+						Vector2(0.53, 0.04)
+					]
+				)
+			)
+			paths.append(PackedVector2Array([Vector2(0.62, 0.72), Vector2(0.96, 1.02)]))
+		"R":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.14, 0.98),
+						Vector2(0.15, 0.06),
+						Vector2(0.65, 0.05),
+						Vector2(0.92, 0.22),
+						Vector2(0.85, 0.48),
+						Vector2(0.16, 0.55)
+					]
+				)
+			)
+			paths.append(PackedVector2Array([Vector2(0.53, 0.55), Vector2(0.94, 0.98)]))
+		"S":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.90, 0.14),
+						Vector2(0.64, 0.03),
+						Vector2(0.28, 0.09),
+						Vector2(0.12, 0.30),
+						Vector2(0.27, 0.47),
+						Vector2(0.72, 0.55),
+						Vector2(0.91, 0.72),
+						Vector2(0.75, 0.91),
+						Vector2(0.36, 0.98),
+						Vector2(0.08, 0.87)
+					]
+				)
+			)
+		"T":
+			paths.append(PackedVector2Array([Vector2(0.06, 0.09), Vector2(0.94, 0.06)]))
+			paths.append(PackedVector2Array([Vector2(0.51, 0.08), Vector2(0.47, 0.98)]))
+		"U":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.13, 0.06),
+						Vector2(0.14, 0.71),
+						Vector2(0.33, 0.94),
+						Vector2(0.68, 0.95),
+						Vector2(0.88, 0.72),
+						Vector2(0.90, 0.06)
+					]
+				)
+			)
+		"V":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.08, 0.06),
+						Vector2(0.34, 0.78),
+						Vector2(0.52, 0.97),
+						Vector2(0.68, 0.76),
+						Vector2(0.96, 0.05)
+					]
+				)
+			)
+		"W":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.06, 0.08),
+						Vector2(0.21, 0.94),
+						Vector2(0.48, 0.54),
+						Vector2(0.72, 0.94),
+						Vector2(0.94, 0.08)
+					]
+				)
+			)
+		"X":
+			paths.append(PackedVector2Array([Vector2(0.12, 0.06), Vector2(0.88, 0.96)]))
+			paths.append(PackedVector2Array([Vector2(0.90, 0.07), Vector2(0.11, 0.96)]))
+		"Y":
+			paths.append(
+				PackedVector2Array([Vector2(0.08, 0.07), Vector2(0.48, 0.49), Vector2(0.91, 0.06)])
+			)
+			paths.append(PackedVector2Array([Vector2(0.48, 0.49), Vector2(0.47, 0.98)]))
+		"Z":
+			paths.append(
+				PackedVector2Array(
+					[
+						Vector2(0.10, 0.08),
+						Vector2(0.91, 0.06),
+						Vector2(0.13, 0.94),
+						Vector2(0.93, 0.92)
+					]
+				)
+			)
+		"'":
+			paths.append(PackedVector2Array([Vector2(0.58, 0.02), Vector2(0.46, 0.24)]))
+		"-":
+			paths.append(PackedVector2Array([Vector2(0.15, 0.53), Vector2(0.88, 0.48)]))
+		_:
+			paths.append(PackedVector2Array([Vector2(0.10, 0.10), Vector2(0.90, 0.90)]))
+	return paths
+
+
+static func _smooth_graffiti_path(
+	control_points: PackedVector2Array, subdivisions: int
+) -> PackedVector2Array:
+	var smoothed: PackedVector2Array = PackedVector2Array()
+	if control_points.size() < 2:
+		return control_points
+	var samples_per_segment: int = max(subdivisions, 1)
+	for point_index: int in range(control_points.size() - 1):
+		var p0: Vector2 = control_points[max(point_index - 1, 0)]
+		var p1: Vector2 = control_points[point_index]
+		var p2: Vector2 = control_points[point_index + 1]
+		var p3: Vector2 = control_points[min(point_index + 2, control_points.size() - 1)]
+		for sample_index: int in range(samples_per_segment):
+			var t: float = float(sample_index) / float(samples_per_segment)
+			var t_squared: float = t * t
+			var t_cubed: float = t_squared * t
+			var point: Vector2 = (
+				0.5
+				* (
+					2.0 * p1
+					+ (-p0 + p2) * t
+					+ (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t_squared
+					+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t_cubed
+				)
+			)
+			smoothed.append(point)
+	smoothed.append(control_points[control_points.size() - 1])
+	return smoothed
+
+
+static func _add_variable_width_stroke(
+	tool: SurfaceTool,
+	points: PackedVector2Array,
+	base_width: float,
+	seed: int,
+	pigment: Color,
+	panel_width: float,
+	panel_height: float
+) -> void:
+	if points.size() < 2:
+		return
+	for point_index: int in range(points.size() - 1):
+		var previous: Vector2 = points[max(point_index - 1, 0)]
+		var current: Vector2 = points[point_index]
+		var next: Vector2 = points[point_index + 1]
+		var following: Vector2 = points[min(point_index + 2, points.size() - 1)]
+		var tangent: Vector2 = (next - previous).normalized()
+		if tangent.length_squared() < 0.000001:
+			continue
+		var normal: Vector2 = Vector2(-tangent.y, tangent.x)
+		var local_phase: float = float(point_index + seed) * 0.83
+		var width_a: float = base_width * (0.72 + 0.35 * (0.5 + 0.5 * sin(local_phase)))
+		var next_tangent: Vector2 = (following - current).normalized()
+		if next_tangent.length_squared() < 0.000001:
+			next_tangent = tangent
+		var next_normal: Vector2 = Vector2(-next_tangent.y, next_tangent.x)
+		var width_b: float = base_width * (0.68 + 0.42 * (0.5 + 0.5 * sin(local_phase + 1.1)))
+		var a: Vector3 = Vector3(
+			current.x + normal.x * width_a * 0.5, current.y + normal.y * width_a * 0.5, 0.006
+		)
+		var b: Vector3 = Vector3(
+			current.x - normal.x * width_a * 0.5, current.y - normal.y * width_a * 0.5, 0.006
+		)
+		var c: Vector3 = Vector3(
+			next.x - next_normal.x * width_b * 0.5, next.y - next_normal.y * width_b * 0.5, 0.006
+		)
+		var d: Vector3 = Vector3(
+			next.x + next_normal.x * width_b * 0.5, next.y + next_normal.y * width_b * 0.5, 0.006
+		)
+		var tint: float = 0.76 + 0.24 * (0.5 + 0.5 * sin(local_phase * 1.7))
+		var vertex_color: Color = Color(pigment.r * tint, pigment.g * tint, pigment.b * tint, 1.0)
+		_add_graffiti_triangle(tool, a, b, c, vertex_color, panel_width, panel_height)
+		_add_graffiti_triangle(tool, a, c, d, vertex_color, panel_width, panel_height)
+
+
+static func _add_graffiti_triangle(
+	tool: SurfaceTool,
+	a: Vector3,
+	b: Vector3,
+	c: Vector3,
+	color: Color,
+	panel_width: float,
+	panel_height: float
+) -> void:
+	var uv_a: Vector2 = Vector2(a.x / panel_width + 0.5, a.y / panel_height + 0.5)
+	var uv_b: Vector2 = Vector2(b.x / panel_width + 0.5, b.y / panel_height + 0.5)
+	var uv_c: Vector2 = Vector2(c.x / panel_width + 0.5, c.y / panel_height + 0.5)
+	tool.set_color(color)
+	tool.set_normal(Vector3.BACK)
+	tool.set_uv(uv_a)
+	tool.add_vertex(a)
+	tool.set_color(color)
+	tool.set_normal(Vector3.BACK)
+	tool.set_uv(uv_b)
+	tool.add_vertex(b)
+	tool.set_color(color)
+	tool.set_normal(Vector3.BACK)
+	tool.set_uv(uv_c)
+	tool.add_vertex(c)
+
+
 static func make_gurney() -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Gurney_StainlessFrame_VinylMattress"
@@ -1201,7 +2930,7 @@ static func make_wall_peel_mesh(width: float, height: float, seed: int = 1) -> A
 			center,
 			vertices[index],
 			vertices[next_index],
-			Vector3.FORWARD,
+			Vector3.BACK,
 			Vector2(0.5, 0.5),
 			Vector2(0.5 + vertices[index].x / width, 0.5 + vertices[index].y / height),
 			Vector2(0.5 + vertices[next_index].x / width, 0.5 + vertices[next_index].y / height)
@@ -1295,7 +3024,7 @@ static func _add_box_collider(
 
 static func _box_mesh(size: Vector3) -> ArrayMesh:
 	var safe_size: Vector3 = Vector3(
-		max(abs(size.x), 0.001), max(abs(size.y), 0.001), max(abs(size.z), 0.001)
+		max(absf(size.x), 0.001), max(absf(size.y), 0.001), max(absf(size.z), 0.001)
 	)
 	var key: String = "box_%.3f_%.3f_%.3f" % [safe_size.x, safe_size.y, safe_size.z]
 	if _mesh_cache.has(key):
@@ -1603,7 +3332,7 @@ static func _tube_mesh(
 		if tangent.length_squared() < 0.000001:
 			tangent = Vector3.FORWARD
 		var reference: Vector3 = Vector3.UP
-		if abs(tangent.dot(reference)) > 0.92:
+		if absf(tangent.dot(reference)) > 0.92:
 			reference = Vector3.RIGHT
 		var side: Vector3 = tangent.cross(reference).normalized()
 		var binormal: Vector3 = side.cross(tangent).normalized()

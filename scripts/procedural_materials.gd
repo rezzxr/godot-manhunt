@@ -126,6 +126,54 @@ static func warning_paint() -> StandardMaterial3D:
 	)
 
 
+static func medical_canvas() -> StandardMaterial3D:
+	var material: StandardMaterial3D = _pbr_material(
+		"stained_triage_canvas", Color(0.35, 0.39, 0.33, 1.0), 0.96, 0.0, 1613, false
+	)
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+
+static func aged_paper() -> StandardMaterial3D:
+	var material: StandardMaterial3D = _pbr_material(
+		"yellowed_medical_paper", Color(0.53, 0.49, 0.39, 1.0), 0.98, 0.0, 1709, false
+	)
+	material.vertex_color_use_as_albedo = true
+	return material
+
+
+static func chemical_fluid() -> StandardMaterial3D:
+	if _material_cache.has("chemical_fluid"):
+		return _material_cache["chemical_fluid"] as StandardMaterial3D
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.resource_name = "MurkGreenChemicalFluid"
+	material.albedo_color = Color(0.18, 0.48, 0.30, 0.92)
+	material.roughness = 0.26
+	material.metallic = 0.0
+	material.emission_enabled = true
+	material.emission = Color(0.10, 0.42, 0.19, 1.0)
+	material.emission_energy_multiplier = 0.22
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_material_cache["chemical_fluid"] = material
+	return material
+
+
+static func dried_graffiti_pigment() -> StandardMaterial3D:
+	if _material_cache.has("dried_graffiti_pigment"):
+		return _material_cache["dried_graffiti_pigment"] as StandardMaterial3D
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.resource_name = "DriedOxideGraffitiPigment"
+	material.albedo_color = Color(0.43, 0.12, 0.08, 1.0)
+	material.roughness = 0.91
+	material.metallic = 0.0
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.vertex_color_use_as_albedo = true
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	_material_cache["dried_graffiti_pigment"] = material
+	return material
+
+
 static func grime_decal_texture() -> Texture2D:
 	if _texture_cache.has("grime_decal"):
 		return _texture_cache["grime_decal"] as Texture2D
@@ -165,17 +213,17 @@ static func graffiti_decal_texture() -> Texture2D:
 				)
 				var width: float = 2.0 + 2.2 * (0.5 + 0.5 * sin(py * 0.09 + float(stroke_index)))
 				if (
-					abs(px - center_x) < width
+					absf(px - center_x) < width
 					and py > 18.0
 					and py < 206.0 - float(stroke_index % 2) * 27.0
 				):
 					mark = max(mark, 0.82)
 				var cross_x: float = 24.0 + float(stroke_index) * 46.0 + (py - 90.0) * 0.28
-				if abs(px - cross_x) < 2.3 and py > 66.0 and py < 128.0:
+				if absf(px - cross_x) < 2.3 and py > 66.0 and py < 128.0:
 					mark = max(mark, 0.68)
 					var drip_x: float = 48.0 + float(stroke_index) * 37.0
 				if (
-					abs(px - drip_x) < 1.6
+					absf(px - drip_x) < 1.6
 					and py > 120.0 + float(stroke_index % 3) * 14.0
 					and py < 224.0 - float(stroke_index % 2) * 20.0
 				):

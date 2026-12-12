@@ -16,11 +16,6 @@ const Materials = preload("res://scripts/procedural_materials.gd")
 @export var standing_height: float = 1.78
 @export var crouching_height: float = 1.16
 
-@onready var _head: Node3D = $Head
-@onready var _collision_shape: CollisionShape3D = $CollisionShape3D
-@onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
-@onready var _footsteps: AudioStreamPlayer3D = $Footsteps
-
 var _capsule: CapsuleShape3D = CapsuleShape3D.new()
 var _target_yaw: float = 0.0
 var _target_pitch: float = 0.0
@@ -30,6 +25,11 @@ var _step_timer: float = 0.0
 var _step_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _is_crouching: bool = false
 var _is_sprinting: bool = false
+
+@onready var _head: Node3D = $Head
+@onready var _collision_shape: CollisionShape3D = $CollisionShape3D
+@onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
+@onready var _footsteps: AudioStreamPlayer3D = $Footsteps
 
 
 func _ready() -> void:
