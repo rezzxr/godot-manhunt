@@ -1,13 +1,40 @@
-# Saint Aurelia — Ward 6
+# Mercer Syndrome — St. Jude Asylum
 
-A self-contained Godot 4.7.2 Forward Plus first-person psychological-stealth environment set inside a decaying mid-2000s asylum. The level is generated from typed GDScript, procedural PBR textures, `SurfaceTool` / `ArrayMesh` props, and a subtractive CSG architectural shell. No external art or audio assets are required.
+A self-contained Godot Engine 4.7.2 Forward Plus first-person exploration and stealth-thriller prototype, set during the October 22, 2006 riot at St. Jude Asylum. Its two-storey ward, procedural materials, props, grime, graffiti, and atmospheric effects are generated from typed GDScript; the project has no imported art or audio assets.
 
 ## Run
 
-Open this repository root in Godot 4.7.2 and run `scenes/level_01_asylum.tscn` (also configured as the main scene).
+Open this repository in Godot 4.7.2 and run `scenes/level_01_asylum.tscn` (the configured main scene).
 
-**Controls:** WASD move, Shift sprint, Ctrl crouch, F toggle the flashlight, Escape capture/release the mouse.
+**Controls:** WASD move, Shift sprint, Ctrl crouch, F toggle the flashlight, Escape capture or release the mouse.
 
-The first level includes a reception/ward corridor, observation and procedure rooms, a washroom, records and supply spaces, a walled night court under rain, dust motes, volumetric fog, and a restrained VHS-style screen treatment. There are no characters or enemy AI yet; the player controller emits footstep events for future stealth/noise systems.
+## Level overview
 
-See [AGENTS.md](AGENTS.md) for the coordinate plan, script responsibilities, performance notes, and guidance for adding actors and stealth mechanics.
+- A double-height admissions foyer with temporary triage bays, a damaged reception desk, and a broad stair to the upper ward.
+- Two levels of barred ward rooms. The upper floor also contains Dr. Rizor's and Dr. Chen's offices, Pharmacy 409-B, and a sealed records room.
+- A welded-shut eastern exit opens visually onto a walled rain court; there is no route beyond the court yet.
+- Procedural steam pipes, cable trays, medical and office props, water damage, peeling plaster, hand-painted riot graffiti, emergency lighting, rain, dust, volumetric fog, and a restrained VHS-style screen treatment.
+
+This is an environment prototype rather than a complete stealth game: there are no characters or enemy AI yet. The player controller already emits footstep events for future noise and stealth systems and synthesizes its footstep sound at runtime.
+
+## Project structure
+
+- `scenes/level_01_asylum.tscn` — main scene, environment, player, and particle systems.
+- `scripts/build_asylum_level.gd` — two-storey procedural architecture, room dressing, lighting, wear, and rain court.
+- `scripts/prop_factory.gd` — reusable procedural meshes and static props, including doors, triage equipment, ward furniture, lab items, paperwork, and graffiti.
+- `scripts/procedural_materials.gd` — cached procedural PBR materials and generated in-memory textures.
+- `scripts/player_controller.gd` — first-person movement, crouching, sprinting, flashlight, head motion, and procedural footsteps.
+- `shaders/vhs_atmosphere.gdshader` — subtle grain, vignette, chromatic offset, and scanline modulation.
+
+See [AGENTS.md](AGENTS.md) for the coordinate plan, generation order, performance notes, and extension guidance.
+
+## Validation
+
+With Godot 4.7.2 installed, run an editor/import pass and a short headless main-scene smoke test:
+
+```sh
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 2
+```
+
+For script formatting and lint checks, use `gdformat --check scripts/*.gd` and `gdlint scripts/*.gd` when `gdtoolkit` is installed. The default `gdlint` 1,000-line limit currently flags the level builder and prop factory; their other default lint checks pass. These checks do not replace running the scene in Godot.

@@ -3,8 +3,8 @@
 config_version=5
 
 [application]
-config/name="Saint Aurelia — Ward 6"
-config/description="A quiet, decaying asylum corridor built as a procedural first-person stealth-thriller environment."
+config/name="Mercer Syndrome — St. Jude Asylum"
+config/description="A two-storey procedural asylum stealth-thriller set during the October 22, 2006 riot at St. Jude Asylum."
 run/main_scene="res://scenes/level_01_asylum.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 

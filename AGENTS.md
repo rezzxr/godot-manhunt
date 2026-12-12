@@ -1,40 +1,45 @@
-# Project architecture — Saint Aurelia, Ward 6
+# Contributor and agent notes — Mercer Syndrome: St. Jude Asylum
 
-This repository is a self-contained Godot 4.7.2 Forward Plus first-person environment. It has no imported art or audio dependencies: PBR inputs, architectural details, set dressing, footsteps, and most surface geometry are created procedurally. The player starts in the west entrance of the first-floor ward and can walk east through the main corridor into the rain court.
+This is a self-contained Godot Engine 4.7.2 Forward Plus first-person environment prototype set during the October 22, 2006 riot at St. Jude Asylum. It has no imported art or audio dependencies: procedural PBR textures, architecture, props, signage, grime, graffiti, atmospheric particles, and the player's footstep waveform are generated in GDScript. Keep gameplay systems separate from the level-content generator.
 
-## Scene and coordinate layout
+## Scene and coordinate plan
 
-- Main entry point: `scenes/level_01_asylum.tscn`.
-- The long axis is **X** (`-20` to `+20`); the player starts at `(-17, 0, 0)` and faces `+X`. The corridor is centered on **Z = 0**, with rooms on both sides. Floor level is `Y = 0`, and the ceiling is about `Y = 4.45`.
-- Five door bays are centered at X `-16, -8, 0, 8, 16`. The north/south room zones are centered near Z `-5.08` and `+5.08`. The eastern exit at X `20` opens into a walled outdoor court from X `20` to `36`.
-- `build_asylum_level.gd` is an `@tool` script attached to the scene root. Its `_ready()` calls `build_level()`. It adds one `CSGCombiner3D` shell with collision enabled; direct child CSG subtraction volumes cut the room doors, exterior windows, and court exit. Generated details are grouped below `GeneratedAsylum` and are recreated safely when the builder runs again.
-- The root scene keeps the `WorldEnvironment`, dust and rain particle emitters, and the player as explicit scene nodes. The generated shell and room dressing are created by the builder.
+- Main scene: `scenes/level_01_asylum.tscn`; project title: **Mercer Syndrome — St. Jude Asylum**.
+- The building's nominal footprint runs along **X = -20…20** and spans **Z = -8…8**. The corridor is centered on **Z = 0**; its partitions are near **Z = ±2.38**, room bays are on either side, and exterior walls are centered near **Z = ±7.79**.
+- The player starts in the west admissions foyer at **(-18.3, 0, 2.2)**, facing **+X (east)** into the level. Ground-floor level is **Y = 0** and the upper ward is **Y = 4.87**. Wall height is **4.45**; the top roof slab reaches approximately **Y = 9.74**.
+- The double-height foyer occupies approximately **X = -19.85…-12.15**. The 25-step stair climbs from **X = -19.15** to **X = -12.05** through the foyer opening; upper-floor corridor and tiles begin just east of that opening.
+- Each floor has eight ward door bays on each side, centered at **X = -10, -6, -2, 2, 6, 10, 14, 18**. Four upper bays are repurposed as Dr. Rizor's office (**X = -10, Z < 0**), Dr. Chen's office (**X = -6, Z > 0**), Pharmacy 409-B (**X = 2, Z < 0**), and sealed records (**X = 2, Z > 0**); the other upper bays and all lower bays are furnished as ward rooms.
+- The east opening leads to the walled rain court from **X = 20** to **X = 36**. The exit itself is welded shut; the court is an environmental destination, not an escape route.
 
-## Script responsibilities
+## Generation and script responsibilities
 
-### `scripts/procedural_materials.gd`
+At runtime, the root's `@tool` builder recreates its generated content beneath `GeneratedAsylum` during `_ready()`. Rebuilding first removes the prior generated subtree. The scene-authored `WorldEnvironment`, dust and court-rain emitters, and player remain explicit scene children.
 
-Static, cached material palette for concrete, tile, paint, plaster, metals, wood, vinyl, rubber, glass, emissive phosphor, damp floor, and warning paint. Noise textures are seeded and built with `FastNoiseLite` / `NoiseTexture2D`; the PBR materials combine albedo, normal, roughness, AO, height/parallax, and detail-mask inputs. The script also produces the projected grime/graffiti images and flashlight projector texture in memory. Change seeds in one place to alter the visual family without adding imported textures.
-
-### `scripts/prop_factory.gd`
-
-Small architectural pieces and props are assembled from reusable `SurfaceTool`-generated `ArrayMesh` surfaces. The factory includes flanged pipe runs and sagging cables; ribbed arches and ventilation; gurneys; CRTs; window grilles and glass shards; door assemblies; sink/mirror units; lockers; desks/tables; bent chairs; clocks; switchboards; fence bays; and collision helpers. Shared box/cylinder/torus meshes and cached materials reduce repeated allocations. New props should be rooted at their floor contact point unless the caller clearly documents another pivot.
+`build_asylum_level.gd` builds in this order: subtractive CSG shell and collision, floor surfaces, architectural trim, staircase and landing rails, doors and windows, two-storey utilities, room dressing, wear and decals, lighting, and the night court. `_build_staircase()` is explicitly called from `build_level()`; keep that call when changing the build sequence.
 
 ### `scripts/build_asylum_level.gd`
 
-Builds the static floorplan and scenery: CSG shell, tile fields, mouldings, pilasters, vault ribs, trim, doors, windows, utility networks, room dressing, decals, light placement, and the rain court. This is a level-content script, not a gameplay manager. Keep dynamic gameplay systems in dedicated scripts/nodes rather than adding them to the generator.
+Owns static level composition and the flickering lamp's small runtime effect. Keep actor state, stealth logic, and other gameplay systems out of this `@tool` builder. Generated nodes should remain under `_generated_root` so a rebuild can cleanly replace them.
+
+### `scripts/prop_factory.gd`
+
+Provides reusable mesh/prop constructors and `combine_mesh_children()`, which batches static mesh surfaces by material while retaining non-mesh children such as collision shapes. Preserve mesh transforms during batching and do not combine or discard gameplay nodes. Props should be rooted at their floor contact point unless the caller documents another pivot. Use deterministic RNG seeds for generated variation.
+
+### `scripts/procedural_materials.gd`
+
+Provides cached PBR materials and in-memory noise/projector textures. Add material helpers here rather than embedding duplicate material setup in the builder or prop factory.
 
 ### `scripts/player_controller.gd`
 
-`CharacterBody3D` first-person movement with acceleration, friction-like inertia, smooth mouse look, head bob, footsteps, sprinting, crouch-height interpolation, and a toggled SpotLight flashlight. It emits `footstep_emitted(world_position, crouching, sprinting)` for future sound/noise propagation. Mouse capture toggles with Escape.
+Implements first-person acceleration, mouse look, crouching, sprinting, flashlight toggle, head motion, and procedural footsteps. `footstep_emitted(world_position, crouching, sprinting)` is the integration point for future sound propagation.
 
 ### `shaders/vhs_atmosphere.gdshader`
 
-A single lightweight screen-space CanvasItem shader for low-amplitude film grain, edge vignette, restrained chromatic offset, and subtle scanline modulation. Keep this effect subtle so it does not obscure player readability.
+Applies a restrained screen-space grain, vignette, chromatic offset, and scanline effect. Keep distortion low enough to preserve navigation and interaction readability.
 
-## Controls
+## Controls and input actions
 
-| Input action | Key |
+| Action | Key |
 | --- | --- |
 | Move | W / A / S / D |
 | Sprint | Shift |
@@ -42,22 +47,28 @@ A single lightweight screen-space CanvasItem shader for low-amplitude film grain
 | Toggle flashlight | F |
 | Capture/release mouse | Escape |
 
-## Extending the level with characters and stealth
+When adding an input action, update both `project.godot` and this table.
 
-1. Add character scenes below the level root or a dedicated `Actors` node. Use `CharacterBody3D` for moving actors and avoid placing runtime state in the `@tool` builder.
-2. Add navigation only after the static route and room boundaries are finalized. Bake a `NavigationRegion3D` from the generated walkable geometry, then keep actors and gameplay props on separate collision layers.
-3. Use `footstep_emitted` as the player sound source. A future `StealthDirector` can convert it into an event with radius/strength based on crouching, walking, or sprinting. Do not make this script query rendered light values every frame; expose player flashlight state and add explicit visibility probes when enemies arrive.
-4. For line-of-sight, use physics ray queries against the static CSG shell and door/window geometry. Add occluder meshes only where measured profiling shows they help.
-5. Preserve a clear center lane in the corridor. Place future interactive props in the room pockets or against the walls, and provide a collision shape that matches their visible footprint.
-6. Keep character and stealth code in new focused scripts, signal between systems, and document any new input actions in `project.godot` and this file.
+## Adding actors and stealth systems
+
+1. Put actors under a dedicated `Actors` node or separate scene; use `CharacterBody3D` for physics-driven characters.
+2. Keep runtime state out of the procedural builder and signal between focused gameplay systems.
+3. Use the player's `footstep_emitted` signal as a noise source. Scale event radius/strength by walking, sprinting, or crouching rather than polling rendered lighting every frame.
+4. Add navigation only after the walkable route and room boundaries are stable. Keep actor and gameplay-prop collision layers separate from static architecture.
+5. For line of sight, raycast against the CSG shell and door/window geometry; add occluders only when profiling demonstrates a need.
+6. Preserve a clear center lane in both corridors. Put future interactive objects in room pockets or against walls, with collision that matches their visible footprint.
 
 ## Visual and performance notes
 
-- The active renderer is Forward Plus. The environment intentionally enables SSAO, SSIL, volumetric fog, glow, and cold color adjustment; volumetric fog uses temporal reprojection. Decorative lights do not cast shadows. The player's flashlight is the principal dynamic shadow caster.
-- Geometry is static and divided into a moderate number of reusable meshes; tile fields are batched into `ArrayMesh` surfaces rather than one node per tile. If profiling on a GTX 1650 shows a bottleneck, first reduce the Forward Plus render scale or disable SSIL / reduce fog length and particle counts. Do not add many shadowed OmniLights.
-- The dark palette is designed to keep corners readable: ambient fill and unshadowed edge pools are deliberately present, while the flashlight and CSG shell preserve strong local contrast.
-- Decals and noise textures are generated in memory; do not add generated runtime caches or large baked output to version control. `.godot/` remains ignored.
+- Forward Plus is active. SSAO is enabled at a moderate radius/intensity; **SSIL is disabled**. Volumetric fog is enabled with density **0.014** and length **30**.
+- The scene uses 180 lower-floor dust particles, 140 upper-floor dust particles, and 460 court-rain particles. The builder adds two exterior rain sheets. Keep particle visibility AABBs large enough to contain their emission and drift regions.
+- Decorative OmniLights and SpotLights do not cast shadows; the player's flashlight is the main dynamic shadow caster. Avoid adding many shadowed lights.
+- Static prop mesh batching reduces repeated draw calls. Keep collision shapes separate from combined visual meshes.
+- Noise textures and decals are created in memory. Do not commit generated runtime caches, `.godot/`, or large baked output; `.godot/` is ignored.
+- The builder and prop factory exceed `gdlint`'s default 1,000-line file limit. The current default lint run reports only those two size-rule findings; consider extracting future feature groups into focused scripts before growing either module further.
 
 ## Validation
 
-Open the repository root with Godot 4.7.2 and run the main scene. Godot initializes the explicit scene children (environment, emitters, and player) before the root's `_ready()` invokes the `@tool` builder; the shell is created in the same startup frame, before the first rendered frame. For a command-line smoke check use Godot 4.7.2's headless editor/import pass and a short headless main-scene run; inspect the output for script parse errors and CSG/renderer warnings before committing future changes.
+1. With Godot 4.7.2 installed, run `godot --headless --editor --path . --quit` to import resources and catch script/resource errors.
+2. Run `godot --headless --path . --quit-after 2` to smoke-test the main scene; inspect the output for GDScript parse errors and CSG/renderer warnings. Also open the scene interactively to check navigation, room access, staircase traversal, lighting, and particle bounds.
+3. When `gdtoolkit` is installed, run `gdformat --check scripts/*.gd` and `gdlint scripts/*.gd`. The default linter's `max-file-lines` rule currently reports `build_asylum_level.gd` and `prop_factory.gd`; all other default lint checks pass.

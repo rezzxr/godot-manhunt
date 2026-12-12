@@ -15,16 +15,16 @@ reflected_light_source = 0
 tonemap_mode = 2
 tonemap_exposure = 1.02
 ssao_enabled = true
-ssao_radius = 2.15
-ssao_intensity = 1.7
+ssao_radius = 1.55
+ssao_intensity = 1.28
 ssao_power = 1.35
 ssao_detail = 0.55
 ssao_horizon = 0.06
 ssao_sharpness = 0.92
 ssao_light_affect = 0.16
-ssil_enabled = true
-ssil_radius = 4.3
-ssil_intensity = 0.58
+ssil_enabled = false
+ssil_radius = 3.8
+ssil_intensity = 0.40
 ssil_sharpness = 0.7
 ssil_normal_rejection = 1.4
 glow_enabled = true
@@ -38,11 +38,11 @@ fog_density = 0.006
 fog_aerial_perspective = 0.28
 fog_sky_affect = 0.12
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.022
+volumetric_fog_density = 0.014
 volumetric_fog_albedo = Color(0.32, 0.43, 0.42, 1)
 volumetric_fog_emission = Color(0.008, 0.020, 0.018, 1)
 volumetric_fog_emission_energy = 0.14
-volumetric_fog_length = 38.0
+volumetric_fog_length = 30.0
 volumetric_fog_detail_spread = 2.4
 volumetric_fog_gi_inject = 0.0
 volumetric_fog_ambient_inject = 0.15
@@ -125,17 +125,27 @@ environment = SubResource("Environment_asylum")
 [node name="DustMotes" type="GPUParticles3D" parent="."]
 position = Vector3(0, 2.0, 0)
 emitting = true
-amount = 280
+amount = 180
 lifetime = 19.0
-preprocess = 8.0
-visibility_aabb = AABB(Vector3(-20, -2, -9), Vector3(40, 7, 18))
+preprocess = 6.0
+visibility_aabb = AABB(Vector3(-20, -2, -9), Vector3(40, 8, 18))
+process_material = SubResource("DustProcess")
+draw_pass_1 = SubResource("DustMoteMesh")
+
+[node name="UpperDustMotes" type="GPUParticles3D" parent="."]
+position = Vector3(4, 6.9, 0)
+emitting = true
+amount = 140
+lifetime = 17.0
+preprocess = 5.0
+visibility_aabb = AABB(Vector3(-18, -7, -9), Vector3(36, 14, 18))
 process_material = SubResource("DustProcess")
 draw_pass_1 = SubResource("DustMoteMesh")
 
 [node name="RainCourtParticles" type="GPUParticles3D" parent="."]
 position = Vector3(28, 7, 0)
 emitting = true
-amount = 820
+amount = 460
 lifetime = 1.15
 preprocess = 1.2
 visibility_aabb = AABB(Vector3(-9, -7, -9), Vector3(18, 9, 18))
@@ -143,7 +153,7 @@ process_material = SubResource("RainProcess")
 draw_pass_1 = SubResource("RainDropMesh")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(-17, 0, 0)
+position = Vector3(-18.3, 0, 2.2)
 rotation = Vector3(0, -1.5708, 0)
 script = ExtResource("2_player")
 
