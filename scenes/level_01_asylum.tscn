@@ -1,0 +1,188 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/build_asylum_level.gd" id="1_builder"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
+[ext_resource type="Shader" path="res://shaders/vhs_atmosphere.gdshader" id="3_vhs_shader"]
+
+[sub_resource type="Environment" id="Environment_asylum"]
+background_mode = 1
+background_color = Color(0.012, 0.019, 0.022, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.31, 0.39, 0.37, 1)
+ambient_light_energy = 0.42
+ambient_light_sky_contribution = 0.18
+reflected_light_source = 0
+tonemap_mode = 2
+tonemap_exposure = 1.02
+ssao_enabled = true
+ssao_radius = 2.15
+ssao_intensity = 1.7
+ssao_power = 1.35
+ssao_detail = 0.55
+ssao_horizon = 0.06
+ssao_sharpness = 0.92
+ssao_light_affect = 0.16
+ssil_enabled = true
+ssil_radius = 4.3
+ssil_intensity = 0.58
+ssil_sharpness = 0.7
+ssil_normal_rejection = 1.4
+glow_enabled = true
+glow_intensity = 0.34
+glow_bloom = 0.07
+fog_enabled = true
+fog_light_color = Color(0.20, 0.30, 0.30, 1)
+fog_light_energy = 0.48
+fog_sun_scatter = 0.12
+fog_density = 0.006
+fog_aerial_perspective = 0.28
+fog_sky_affect = 0.12
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.32, 0.43, 0.42, 1)
+volumetric_fog_emission = Color(0.008, 0.020, 0.018, 1)
+volumetric_fog_emission_energy = 0.14
+volumetric_fog_length = 38.0
+volumetric_fog_detail_spread = 2.4
+volumetric_fog_gi_inject = 0.0
+volumetric_fog_ambient_inject = 0.15
+volumetric_fog_sky_affect = 0.14
+volumetric_fog_temporal_reprojection_enabled = true
+volumetric_fog_temporal_reprojection_amount = 0.9
+adjustment_enabled = true
+adjustment_brightness = 1.04
+adjustment_contrast = 1.14
+adjustment_saturation = 0.74
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.34
+height = 1.78
+
+[sub_resource type="ParticleProcessMaterial" id="DustProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(18, 3.1, 6.2)
+direction = Vector3(0.15, 0.18, 0)
+spread = 180.0
+initial_velocity_min = 0.015
+initial_velocity_max = 0.085
+gravity = Vector3(0, 0.012, 0)
+scale_min = 0.55
+scale_max = 1.35
+color = Color(0.68, 0.78, 0.69, 0.52)
+
+[sub_resource type="StandardMaterial3D" id="DustMoteMaterial"]
+shading_mode = 0
+albedo_color = Color(0.72, 0.82, 0.72, 0.58)
+transparency = 1
+emission_enabled = true
+emission = Color(0.45, 0.64, 0.52, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="SphereMesh" id="DustMoteMesh"]
+radius = 0.012
+height = 0.024
+material = SubResource("DustMoteMaterial")
+
+[sub_resource type="ParticleProcessMaterial" id="RainProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(7.0, 2.5, 7.0)
+direction = Vector3(0, -1, 0)
+spread = 2.0
+initial_velocity_min = 10.0
+initial_velocity_max = 15.0
+gravity = Vector3(0, -0.8, 0)
+scale_min = 0.65
+scale_max = 1.25
+color = Color(0.54, 0.68, 0.76, 0.58)
+
+[sub_resource type="StandardMaterial3D" id="RainMaterial"]
+shading_mode = 0
+albedo_color = Color(0.47, 0.63, 0.73, 0.48)
+transparency = 1
+emission_enabled = true
+emission = Color(0.15, 0.24, 0.28, 1)
+emission_energy_multiplier = 0.22
+
+[sub_resource type="QuadMesh" id="RainDropMesh"]
+material = SubResource("RainMaterial")
+size = Vector2(0.018, 0.42)
+
+[sub_resource type="ShaderMaterial" id="VHSMaterial"]
+shader = ExtResource("3_vhs_shader")
+shader_parameter/grain_strength = 0.018
+shader_parameter/vignette_strength = 0.34
+shader_parameter/chromatic_amount = 0.0012
+shader_parameter/scanline_strength = 0.012
+
+[node name="AsylumLevel01" type="Node3D"]
+script = ExtResource("1_builder")
+build_on_ready = true
+build_collision = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_asylum")
+
+[node name="DustMotes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 2.0, 0)
+emitting = true
+amount = 280
+lifetime = 19.0
+preprocess = 8.0
+visibility_aabb = AABB(Vector3(-20, -2, -9), Vector3(40, 7, 18))
+process_material = SubResource("DustProcess")
+draw_pass_1 = SubResource("DustMoteMesh")
+
+[node name="RainCourtParticles" type="GPUParticles3D" parent="."]
+position = Vector3(28, 7, 0)
+emitting = true
+amount = 820
+lifetime = 1.15
+preprocess = 1.2
+visibility_aabb = AABB(Vector3(-9, -7, -9), Vector3(18, 9, 18))
+process_material = SubResource("RainProcess")
+draw_pass_1 = SubResource("RainDropMesh")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-17, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("PlayerCapsule")
+
+[node name="Head" type="Node3D" parent="Player"]
+position = Vector3(0, 1.60, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 76.0
+near = 0.05
+far = 100.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head/Camera3D"]
+position = Vector3(0, -0.08, -0.10)
+light_color = Color(0.78, 0.88, 0.82, 1)
+light_energy = 3.4
+shadow_enabled = true
+spot_range = 25.0
+spot_angle = 37.0
+spot_angle_attenuation = 0.72
+
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="Player"]
+position = Vector3(0, 0.16, 0)
+volume_db = -9.0
+max_distance = 18.0
+unit_size = 3.0
+
+[node name="VHSOverlay" type="CanvasLayer" parent="Player"]
+layer = 100
+
+[node name="FilmGrainAndVignette" type="ColorRect" parent="Player/VHSOverlay"]
+anchors_preset = 15
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("VHSMaterial")
