@@ -13,6 +13,7 @@ const Materials = preload("res://scripts/procedural_materials.gd")
 @export var mouse_sensitivity: float = 0.0022
 @export var mouse_smoothing: float = 19.0
 @export var crouch_transition_speed: float = 5.5
+@export var jump_velocity: float = 4.0
 @export var standing_height: float = 1.78
 @export var crouching_height: float = 1.16
 
@@ -101,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity_strength * delta
 	elif velocity.y < 0.0:
 		velocity.y = -0.35
+	if Input.is_action_just_pressed("jump") and is_on_floor() and not _is_crouching:
+		velocity.y = jump_velocity
 
 	move_and_slide()
 	_update_footstep_timing(delta)

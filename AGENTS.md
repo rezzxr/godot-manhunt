@@ -8,8 +8,8 @@ This is a self-contained Godot Engine 4.7.2 Forward Plus first-person environmen
 - The building's nominal footprint runs along **X = -20…20** and spans **Z = -8…8**. The corridor is centered on **Z = 0**; its partitions are near **Z = ±2.38**, room bays are on either side, and exterior walls are centered near **Z = ±7.79**.
 - The player starts in the west admissions foyer at **(-18.3, 0, 2.2)**, facing **+X (east)** into the level. Ground-floor level is **Y = 0** and the upper ward is **Y = 4.87**. Wall height is **4.45**; the top roof slab reaches approximately **Y = 9.74**.
 - The double-height foyer occupies approximately **X = -19.85…-12.15**. The 25-step stair climbs from **X = -19.15** to **X = -12.05** through the foyer opening; upper-floor corridor and tiles begin just east of that opening.
-- Each floor has eight ward door bays on each side, centered at **X = -10, -6, -2, 2, 6, 10, 14, 18**. Four upper bays are repurposed as Dr. Rizor's office (**X = -10, Z < 0**), Dr. Chen's office (**X = -6, Z > 0**), Pharmacy 409-B (**X = 2, Z < 0**), and sealed records (**X = 2, Z > 0**); the other upper bays and all lower bays are furnished as ward rooms.
-- The east opening leads to the walled rain court from **X = 20** to **X = 36**. The exit itself is welded shut; the court is an environmental destination, not an escape route.
+- Each floor has eight ward door bays on each side, centered at **X = -10, -6, -2, 2, 6, 10, 14, 18**. Ground-floor bays at **(-10, Z < 0)**, **(-6, Z > 0)**, **(-2, Z < 0)**, and **(2, Z > 0)** are the operating room, ECT room, dining/day room, and showers. Upper service bays are Dr. Rizor (**-10, Z < 0**), Dr. Chen (**-6, Z > 0**), Pharmacy 409-B (**2, Z < 0**), sealed records (**2, Z > 0**), and the leaking electrical room (**6, Z < 0**). Remaining bays retain ward dressing; all barred gates swing wide open.
+- The upper broken east window drops onto the walled rain court from **X = 20** to **X = 36**. The lower exit remains welded shut, and there is no route beyond the court.
 
 ## Generation and script responsibilities
 
@@ -31,7 +31,7 @@ Provides cached PBR materials and in-memory noise/projector textures. Add materi
 
 ### `scripts/player_controller.gd`
 
-Implements first-person acceleration, mouse look, crouching, sprinting, flashlight toggle, head motion, and procedural footsteps. `footstep_emitted(world_position, crouching, sprinting)` is the integration point for future sound propagation.
+Implements first-person acceleration, mouse look, jumping, crouching, sprinting, flashlight toggle, head motion, and procedural footsteps. `footstep_emitted(world_position, crouching, sprinting)` is the integration point for future sound propagation.
 
 ### `shaders/vhs_atmosphere.gdshader`
 
@@ -44,6 +44,7 @@ Applies a restrained screen-space grain, vignette, chromatic offset, and scanlin
 | Move | W / A / S / D |
 | Sprint | Shift |
 | Crouch | Ctrl |
+| Jump | Space |
 | Toggle flashlight | F |
 | Capture/release mouse | Escape |
 

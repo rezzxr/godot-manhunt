@@ -12,6 +12,7 @@ const BUILDING_LENGTH: float = 40.0
 const BUILDING_WIDTH: float = 16.0
 const BUILDING_HALF_LENGTH: float = BUILDING_LENGTH * 0.5
 const WALL_HEIGHT: float = 4.45
+const WAINSCOT_HEIGHT: float = 1.34
 const UPPER_FLOOR_Y: float = 4.87
 const UPPER_CEILING_Y: float = 9.53
 const TOTAL_BUILDING_HEIGHT: float = 9.74
@@ -36,6 +37,8 @@ const FOYER_LENGTH: float = 7.70
 const FOYER_CLEAR_WIDTH: float = BUILDING_WIDTH + 0.40
 const STAIR_BOTTOM_X: float = -19.15
 const STAIR_TOP_X: float = -12.05
+const STAIR_OPENING_EAST_X: float = -11.70
+const STAIR_OPENING_WIDTH: float = 3.00
 const STAIR_CENTER_Z: float = 0.0
 const STAIR_WIDTH: float = 2.18
 const STAIR_STEP_COUNT: int = 25
@@ -68,7 +71,7 @@ func _process(delta: float) -> void:
 		_flicker_remaining -= delta
 		_flicker_lamp.light_energy = _flicker_rng.randf_range(0.06, 0.42)
 		if _flicker_remaining <= 0.0:
-			_flicker_lamp.light_energy = 0.96
+			_flicker_lamp.light_energy = 1.02
 		return
 	_flicker_clock += delta
 	if _flicker_clock >= _next_flicker_at:
@@ -105,7 +108,9 @@ func _build_csg_shell() -> void:
 	shell.use_collision = build_collision
 	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var concrete: Material = Materials.cracked_concrete()
-	var floor_core: Material = Materials.damp_floor_material()
+	var hospital_plaster: Material = Materials.hospital_plaster()
+	var wainscot: Material = Materials.hospital_wainscot()
+	var floor_core: Material = Materials.matte_linoleum()
 	var upper_slab_y: float = UPPER_FLOOR_Y - 0.21
 	var ceiling_slab_y: float = UPPER_CEILING_Y
 
@@ -131,44 +136,56 @@ func _build_csg_shell() -> void:
 	for floor_y: float in STORY_OFFSETS:
 		var wall_center_y: float = floor_y + WALL_HEIGHT * 0.5
 		for side: float in [-1.0, 1.0]:
-			_add_csg_box(
+			_add_wall_finish(
 				shell,
 				Vector3(BUILDING_LENGTH + 0.50, WALL_HEIGHT, EXTERIOR_WALL_THICKNESS),
 				Vector3(0.0, wall_center_y, side * SIDE_WALL_Z),
-				concrete
+				floor_y,
+				hospital_plaster,
+				wainscot
 			)
-			_add_csg_box(
+			_add_wall_finish(
 				shell,
 				Vector3(BUILDING_LENGTH, WALL_HEIGHT, CORRIDOR_WALL_THICKNESS),
 				Vector3(0.0, wall_center_y, side * CORRIDOR_HALF_WIDTH),
-				concrete
+				floor_y,
+				hospital_plaster,
+				wainscot
 			)
-			_add_csg_box(
+			_add_wall_finish(
 				shell,
 				Vector3(ROOM_PARTITION_THICKNESS, WALL_HEIGHT, ROOM_PARTITION_SPAN),
 				Vector3(ROOM_DIVIDERS[0], wall_center_y, side * ROOM_PARTITION_CENTER_Z),
-				concrete
+				floor_y,
+				hospital_plaster,
+				wainscot
 			)
 			for divider_index: int in range(1, ROOM_DIVIDERS.size()):
-				_add_csg_box(
+				_add_wall_finish(
 					shell,
 					Vector3(ROOM_PARTITION_THICKNESS, WALL_HEIGHT, ROOM_PARTITION_SPAN),
 					Vector3(
 						ROOM_DIVIDERS[divider_index], wall_center_y, side * ROOM_PARTITION_CENTER_Z
 					),
-					concrete
+					floor_y,
+					hospital_plaster,
+					wainscot
 				)
-		_add_csg_box(
+		_add_wall_finish(
 			shell,
 			Vector3(EXTERIOR_WALL_THICKNESS, WALL_HEIGHT, BUILDING_WIDTH),
 			Vector3(-BUILDING_HALF_LENGTH + EXTERIOR_WALL_THICKNESS * 0.5, wall_center_y, 0.0),
-			concrete
+			floor_y,
+			hospital_plaster,
+			wainscot
 		)
-		_add_csg_box(
+		_add_wall_finish(
 			shell,
 			Vector3(EXTERIOR_WALL_THICKNESS, WALL_HEIGHT, BUILDING_WIDTH),
 			Vector3(BUILDING_HALF_LENGTH - EXTERIOR_WALL_THICKNESS * 0.5, wall_center_y, 0.0),
-			concrete
+			floor_y,
+			hospital_plaster,
+			wainscot
 		)
 
 		for door_x: float in ROOM_DOOR_CENTERS:
@@ -204,7 +221,18 @@ func _build_csg_shell() -> void:
 				CSGShape3D.OPERATION_SUBTRACTION
 			)
 
-	# Remove the upper slab above admissions; the stair run rises through this opening.
+		# The patient dining room has a separate, walk-up service hatch beside its door.
+		if is_zero_approx(floor_y):
+			_add_csg_box(
+				shell,
+				Vector3(0.88, 0.72, CORRIDOR_WALL_THICKNESS + 0.80),
+				Vector3(-3.44, 1.90, -CORRIDOR_HALF_WIDTH),
+				concrete,
+				CSGShape3D.OPERATION_SUBTRACTION
+			)
+
+	# Full-width foyer atrium plus a narrower stair-mouth relief prevents the landing
+	# and the player's capsule from clipping the upper slab edge.
 	_add_csg_box(
 		shell,
 		Vector3(FOYER_LENGTH, 0.76, FOYER_CLEAR_WIDTH),
@@ -212,8 +240,25 @@ func _build_csg_shell() -> void:
 		concrete,
 		CSGShape3D.OPERATION_SUBTRACTION
 	)
+	var foyer_east_edge_x: float = FOYER_CENTER_X + FOYER_LENGTH * 0.5
+	var stair_relief_length: float = STAIR_OPENING_EAST_X - foyer_east_edge_x
+	_add_csg_box(
+		shell,
+		Vector3(stair_relief_length, 0.76, STAIR_OPENING_WIDTH),
+		Vector3(foyer_east_edge_x + stair_relief_length * 0.5, upper_slab_y, 0.0),
+		concrete,
+		CSGShape3D.OPERATION_SUBTRACTION
+	)
+	# A small opening above the electrical room feeds rain drips into the upper ward.
+	_add_csg_box(
+		shell,
+		Vector3(0.62, 0.82, 0.72),
+		Vector3(6.70, ceiling_slab_y, -6.28),
+		concrete,
+		CSGShape3D.OPERATION_SUBTRACTION
+	)
 
-	# West-end intake slit and east-end egress cuts. The lower egress is subsequently welded shut.
+	# West-end intake slit and east-end egress cuts. The lower egress is welded shut.
 	_add_csg_box(
 		shell,
 		Vector3(EXTERIOR_WALL_THICKNESS + 0.60, 2.15, 2.70),
@@ -230,8 +275,8 @@ func _build_csg_shell() -> void:
 	)
 	_add_csg_box(
 		shell,
-		Vector3(EXTERIOR_WALL_THICKNESS + 0.60, 2.10, 3.16),
-		Vector3(BUILDING_HALF_LENGTH - EXTERIOR_WALL_THICKNESS * 0.5, UPPER_FLOOR_Y + 3.22, 0.0),
+		Vector3(EXTERIOR_WALL_THICKNESS + 0.60, 2.88, 3.16),
+		Vector3(BUILDING_HALF_LENGTH - EXTERIOR_WALL_THICKNESS * 0.5, UPPER_FLOOR_Y + 1.52, 0.0),
 		concrete,
 		CSGShape3D.OPERATION_SUBTRACTION
 	)
@@ -270,8 +315,23 @@ func _add_csg_box(
 	parent.add_child(box)
 
 
+func _add_wall_finish(
+	parent: CSGCombiner3D,
+	size: Vector3,
+	position: Vector3,
+	floor_y: float,
+	wall_material: Material,
+	wainscot_material: Material
+) -> void:
+	_add_csg_box(parent, size, position, wall_material)
+	var lower_height: float = minf(WAINSCOT_HEIGHT, size.y)
+	var lower_size: Vector3 = Vector3(size.x + 0.02, lower_height, size.z + 0.02)
+	var lower_position: Vector3 = Vector3(position.x, floor_y + lower_height * 0.5, position.z)
+	_add_csg_box(parent, lower_size, lower_position, wainscot_material)
+
+
 func _build_floor_surfaces() -> void:
-	var tile_material: StandardMaterial3D = Materials.dirty_tile()
+	var tile_material: StandardMaterial3D = Materials.matte_linoleum()
 	tile_material.vertex_color_use_as_albedo = true
 	_add_mesh(
 		_generated_root,
@@ -291,7 +351,7 @@ func _build_floor_surfaces() -> void:
 			"GroundFloorCellTileField"
 		)
 
-	var upper_start_x: float = FOYER_CENTER_X + FOYER_LENGTH * 0.5
+	var upper_start_x: float = STAIR_OPENING_EAST_X
 	var upper_length: float = BUILDING_HALF_LENGTH - upper_start_x
 	var upper_center_x: float = (upper_start_x + BUILDING_HALF_LENGTH) * 0.5
 	_add_mesh(
@@ -529,10 +589,7 @@ func _build_doorways_and_windows() -> void:
 			var side: float = -1.0 if side_index == 0 else 1.0
 			for door_index: int in range(ROOM_DOOR_CENTERS.size()):
 				var door_x: float = ROOM_DOOR_CENTERS[door_index]
-				var door_is_open: bool = (door_index + side_index + story_index) % 3 != 0
-				var open_angle: float = 0.0
-				if door_is_open:
-					open_angle = -side * (0.72 + float((door_index + story_index) % 3) * 0.12)
+				var open_angle: float = -side * 1.42
 				var cell_door: Node3D = PropFactory.make_cell_door(
 					CELL_DOOR_WIDTH, CELL_DOOR_HEIGHT, open_angle
 				)
@@ -541,7 +598,17 @@ func _build_doorways_and_windows() -> void:
 
 				var cell_number: int = story_index * 16 + side_index * 8 + door_index + 1
 				var room_code: String = "CELL %02d" % [cell_number]
-				if story_index == 1 and is_equal_approx(door_x, -10.0) and side < 0.0:
+				if story_index == 0 and is_equal_approx(door_x, -10.0) and side < 0.0:
+					room_code = "OPERATING ROOM"
+				elif story_index == 0 and is_equal_approx(door_x, -6.0) and side > 0.0:
+					room_code = "E.C.T. TREATMENT"
+				elif story_index == 0 and is_equal_approx(door_x, -2.0) and side < 0.0:
+					room_code = "DINING / DAY ROOM"
+				elif story_index == 0 and is_equal_approx(door_x, 2.0) and side > 0.0:
+					room_code = "SHOWERS"
+				elif story_index == 1 and is_equal_approx(door_x, 6.0) and side < 0.0:
+					room_code = "ELECTRICAL / LEAK"
+				elif story_index == 1 and is_equal_approx(door_x, -10.0) and side < 0.0:
 					room_code = "DR. RIZOR"
 				elif story_index == 1 and is_equal_approx(door_x, -6.0) and side > 0.0:
 					room_code = "DR. CHEN"
@@ -574,18 +641,7 @@ func _build_doorways_and_windows() -> void:
 					grille.rotation.y = PI
 				_generated_root.add_child(grille)
 
-	# The intake plaque is a physical enamel sign; its text faces east into the lobby.
-	_add_sign_panel(
-		"ST. JUDE ASYLUM —\nTRANSFER: MERCER DEPT. OF HEALTH",
-		Vector3(-BUILDING_HALF_LENGTH + EXTERIOR_WALL_THICKNESS + 0.06, 3.66, 0.0),
-		PI * 0.5,
-		6.10,
-		0.86,
-		Materials.dark_steel(),
-		Color(0.79, 0.82, 0.72, 1.0),
-		0.0030,
-		28
-	)
+	_build_hanging_transfer_banner()
 	_add_welded_exit_barrier()
 
 	var exit_notice_yaw: float = -PI * 0.5
@@ -602,18 +658,71 @@ func _build_doorways_and_windows() -> void:
 	)
 
 	# Broken upper egress looks down onto a rain-polished metal canopy and court.
-	var broken_window: Node3D = PropFactory.make_broken_window_frame(3.16, 2.10)
+	var broken_window: Node3D = PropFactory.make_broken_window_frame(3.16, 2.88)
 	broken_window.name = "UpperEastBrokenWindowToRainCourt"
 	broken_window.position = Vector3(
-		BUILDING_HALF_LENGTH - EXTERIOR_WALL_THICKNESS - 0.05, UPPER_FLOOR_Y + 3.22, 0.0
+		BUILDING_HALF_LENGTH - EXTERIOR_WALL_THICKNESS - 0.05, UPPER_FLOOR_Y + 1.52, 0.0
 	)
 	broken_window.rotation.y = -PI * 0.5
 	_generated_root.add_child(broken_window)
 	var canopy: Node3D = PropFactory.make_service_awning(4.0, 2.35)
 	canopy.name = "RainBeatenCanopyBelowBrokenUpperWindow"
-	canopy.position = Vector3(BUILDING_HALF_LENGTH + 1.42, UPPER_FLOOR_Y + 2.30, 0.0)
+	canopy.position = Vector3(BUILDING_HALF_LENGTH + 1.42, UPPER_FLOOR_Y - 0.36, 0.0)
 	canopy.rotation.y = PI * 0.5
 	_generated_root.add_child(canopy)
+
+
+func _build_hanging_transfer_banner() -> void:
+	var banner_x: float = -13.35
+	var banner_z: float = -2.68
+	var banner_y: float = 3.58
+	var banner_width: float = 5.45
+	var banner_height: float = 0.92
+	var steel: Material = Materials.brushed_steel()
+	var ceiling_anchor_y: float = UPPER_CEILING_Y - 0.28
+	PropFactory.box_piece(
+		_generated_root,
+		Vector3(0.14, 0.12, banner_width + 0.34),
+		Vector3(banner_x + 0.04, ceiling_anchor_y, banner_z),
+		steel,
+		Vector3.ZERO,
+		false,
+		"TransferBannerCeilingCrossbar"
+	)
+	for support_z: float in [banner_z - banner_width * 0.46, banner_z + banner_width * 0.46]:
+		PropFactory.box_piece(
+			_generated_root,
+			Vector3(0.055, ceiling_anchor_y - (banner_y + banner_height * 0.5), 0.055),
+			Vector3(
+				banner_x + 0.04,
+				(banner_y + banner_height * 0.5 + ceiling_anchor_y) * 0.5,
+				support_z
+			),
+			steel,
+			Vector3.ZERO,
+			false,
+			"TransferBannerSuspensionRod"
+		)
+		PropFactory.box_piece(
+			_generated_root,
+			Vector3(0.16, 0.05, 0.16),
+			Vector3(banner_x + 0.04, UPPER_CEILING_Y - 0.23, support_z),
+			Materials.dark_steel(),
+			Vector3.ZERO,
+			false,
+			"BannerCeilingAnchorPlate"
+		)
+	_add_sign_panel(
+		"ST. JUDE ASYLUM — TRANSFER: MERCER DEPT. OF HEALTH",
+		Vector3(banner_x, banner_y, banner_z),
+		-PI * 0.5,
+		banner_width,
+		banner_height,
+		Materials.dark_steel(),
+		Color(0.83, 0.86, 0.76, 1.0),
+		0.0022,
+		22
+	)
 
 
 func _add_welded_exit_barrier() -> void:
@@ -868,13 +977,36 @@ func _build_staircase() -> void:
 			Vector3(STAIR_TOP_X, 0.0, STAIR_CENTER_Z - stair_half_width),
 			Vector3(STAIR_TOP_X, 0.0, STAIR_CENTER_Z + stair_half_width),
 			Vector3(STAIR_TOP_X, UPPER_FLOOR_Y, STAIR_CENTER_Z - stair_half_width),
-			Vector3(STAIR_TOP_X, UPPER_FLOOR_Y, STAIR_CENTER_Z + stair_half_width)
+			Vector3(STAIR_TOP_X, UPPER_FLOOR_Y, STAIR_CENTER_Z + stair_half_width),
+			Vector3(STAIR_OPENING_EAST_X, UPPER_FLOOR_Y, STAIR_CENTER_Z - stair_half_width),
+			Vector3(STAIR_OPENING_EAST_X, UPPER_FLOOR_Y, STAIR_CENTER_Z + stair_half_width)
 		]
 	)
 	var ramp_collision: CollisionShape3D = CollisionShape3D.new()
 	ramp_collision.shape = ramp_shape
 	stair_collision_body.add_child(ramp_collision)
 	_generated_root.add_child(stair_collision_body)
+
+	# A shallow, collidable top landing bridges the stair mouth into the intact upper slab.
+	var landing_west_x: float = STAIR_TOP_X + 0.0175
+	var landing_length: float = STAIR_OPENING_EAST_X - landing_west_x
+	var landing_size: Vector3 = Vector3(landing_length, 0.16, STAIR_OPENING_WIDTH)
+	var landing_center: Vector3 = Vector3(
+		(landing_west_x + STAIR_OPENING_EAST_X) * 0.5, UPPER_FLOOR_Y - 0.08, 0.0
+	)
+	PropFactory.box_piece(
+		stair_root,
+		landing_size,
+		landing_center,
+		concrete,
+		Vector3.ZERO,
+		false,
+		"FlushConcreteUpperStairLanding"
+	)
+	var landing_body: StaticBody3D = StaticBody3D.new()
+	landing_body.name = "ContinuousUpperStairLandingCollision"
+	_add_collision_shape(landing_body, landing_size, landing_center, Vector3.ZERO)
+	_generated_root.add_child(landing_body)
 
 	var rails: Node3D = Node3D.new()
 	rails.name = "BrushedSteelStairHandrailsAndBalusters"
@@ -891,7 +1023,7 @@ func _build_staircase() -> void:
 			midrail_points.append(Vector3(rail_x, rail_y + 0.48, rail_z))
 		var upper_rail: Node3D = PropFactory.make_pipe_run(rail_points, 0.048, rail_material)
 		upper_rail.name = "ContinuousSlopedHandrail"
-		rail.add_child(upper_rail)
+		rails.add_child(upper_rail)
 		var lower_rail: Node3D = PropFactory.make_pipe_run(midrail_points, 0.032, rail_material)
 		lower_rail.name = "LowerStairGuardRail"
 		rails.add_child(lower_rail)
@@ -1068,13 +1200,13 @@ func _build_engineering_networks() -> void:
 			hanging.name = "LooseSaggingCeilingWire"
 			_generated_root.add_child(hanging)
 
-	# The second-floor accident zone has a blown-open board, standing water and a leaking gas main.
+	# The upper electrical room shares a leaking roof penetration with the exposed gas main.
 	var emergency_panel: Node3D = PropFactory.make_emergency_electrical_panel()
-	emergency_panel.position = Vector3(4.0, UPPER_FLOOR_Y + 2.50, -(CORRIDOR_HALF_WIDTH - 0.24))
+	emergency_panel.position = Vector3(6.0, UPPER_FLOOR_Y + 2.42, -(CORRIDOR_HALF_WIDTH + 0.34))
 	_generated_root.add_child(emergency_panel)
 	_add_sign_panel(
 		"HIGH VOLTAGE",
-		Vector3(4.0, UPPER_FLOOR_Y + 3.34, -(CORRIDOR_HALF_WIDTH - 0.20)),
+		Vector3(6.0, UPPER_FLOOR_Y + 3.25, -(CORRIDOR_HALF_WIDTH + 0.12)),
 		0.0,
 		1.72,
 		0.36,
@@ -1085,46 +1217,48 @@ func _build_engineering_networks() -> void:
 	)
 	var gas_main_points: PackedVector3Array = PackedVector3Array(
 		[
-			Vector3(utility_start_x, UPPER_FLOOR_Y + 3.44, 1.72),
-			Vector3(-2.0, UPPER_FLOOR_Y + 3.44, 1.72),
-			Vector3(3.8, UPPER_FLOOR_Y + 3.38, 1.72),
-			Vector3(4.0, UPPER_FLOOR_Y + 3.22, 1.72),
-			Vector3(utility_end_x, UPPER_FLOOR_Y + 3.22, 1.72)
+			Vector3(4.75, UPPER_FLOOR_Y + 3.46, -6.68),
+			Vector3(5.55, UPPER_FLOOR_Y + 3.46, -6.68),
+			Vector3(6.42, UPPER_FLOOR_Y + 3.40, -6.68),
+			Vector3(6.72, UPPER_FLOOR_Y + 3.18, -6.42),
+			Vector3(7.65, UPPER_FLOOR_Y + 3.18, -6.42)
 		]
 	)
 	var gas_main: Node3D = PropFactory.make_pipe_run(
 		gas_main_points, 0.064, Materials.warning_paint(), Materials.rusted_metal(), 3.8
 	)
-	gas_main.name = "UpperFloorYellowPaintedGasMain"
+	gas_main.name = "LeakingYellowGasMainInsideUpperElectricalRoom"
 	_generated_root.add_child(gas_main)
-	for gas_valve_x: float in [5.0, 10.0]:
+	for gas_valve_x: float in [5.35, 7.28]:
 		var gas_valve: Node3D = PropFactory.make_valve()
-		gas_valve.position = Vector3(gas_valve_x, UPPER_FLOOR_Y + 3.13, 1.72)
+		gas_valve.position = Vector3(gas_valve_x, UPPER_FLOOR_Y + 3.08, -6.67)
 		_generated_root.add_child(gas_valve)
 	_add_sign_panel(
-		"GAS MAIN",
-		Vector3(8.0, UPPER_FLOOR_Y + 2.76, CORRIDOR_HALF_WIDTH - 0.20),
-		PI,
-		1.48,
+		"GAS LEAK",
+		Vector3(6.72, UPPER_FLOOR_Y + 2.72, -(CORRIDOR_HALF_WIDTH + 0.12)),
+		0.0,
+		1.34,
 		0.34,
 		Materials.warning_paint(),
 		Color(0.94, 0.72, 0.40, 1.0),
 		0.0035,
-		25
+		23
 	)
-	for emergency_x: float in [4.6, 6.7]:
-		var bucket: Node3D = PropFactory.make_utility_bucket(true)
+	for bucket_index: int in range(2):
+		var bucket: Node3D = PropFactory.make_utility_bucket(bucket_index == 0)
 		bucket.position = Vector3(
-			emergency_x, UPPER_FLOOR_Y + 0.18, -0.20 + (emergency_x - 4.6) * 0.42
+			6.10 + float(bucket_index) * 1.05,
+			UPPER_FLOOR_Y + 0.18,
+			-6.35 + float(bucket_index) * 0.16
 		)
-		bucket.rotation.y = float(emergency_x) * 0.14
+		bucket.rotation.y = float(bucket_index) * 0.37
 		_generated_root.add_child(bucket)
 	var emergency_lamp: OmniLight3D = _new_omni(
-		"UpperFloorShortCircuitAmberFill",
-		Vector3(5.6, UPPER_FLOOR_Y + 2.85, -1.68),
-		Color(1.0, 0.38, 0.14, 1.0),
-		0.88,
-		5.0,
+		"UpperElectricalRoomShortCircuitAmberFill",
+		Vector3(6.45, UPPER_FLOOR_Y + 2.82, -5.10),
+		Color(1.0, 0.42, 0.19, 1.0),
+		0.62,
+		10.0,
 		false
 	)
 	_generated_root.add_child(emergency_lamp)
@@ -1137,36 +1271,57 @@ func _build_room_dressing() -> void:
 			var door_x: float = ROOM_DOOR_CENTERS[door_index]
 			for side_index: int in range(2):
 				var side: float = -1.0 if side_index == 0 else 1.0
+				if story_index == 0 and _is_ground_special_room(door_x, side):
+					continue
 				if story_index == 1 and _is_upper_service_room(door_x, side):
 					continue
 				_build_cell_interior(story_index, door_index, side_index, door_x, side)
+	_build_ground_medical_rooms()
 	_build_upper_staff_and_pharmacy()
+	_build_upper_electrical_room()
+
+
+func _is_ground_special_room(door_x: float, side: float) -> bool:
+	return (
+		is_equal_approx(door_x, -10.0) and side < 0.0
+		or is_equal_approx(door_x, -6.0) and side > 0.0
+		or is_equal_approx(door_x, -2.0) and side < 0.0
+		or is_equal_approx(door_x, 2.0) and side > 0.0
+	)
 
 
 func _build_reception_lobby() -> void:
 	var lobby_height: float = TOTAL_BUILDING_HEIGHT - 0.72
-	for lobby_x: float in [-18.5, -13.4]:
-		for lobby_z: float in [-3.25, 3.25]:
+	for lobby_x: float in [-18.80, -12.80]:
+		for lobby_z: float in [-7.25, 7.25]:
 			var column: Node3D = PropFactory.make_lobby_column(lobby_height)
+			column.scale = Vector3(0.55, 1.0, 0.55)
 			column.position = Vector3(lobby_x, 0.0, lobby_z)
 			_generated_root.add_child(column)
 
-	# Two temporary triage bays retain their tubular frames, canvas, cots and infusion stands.
+	# Two open-sided 6 x 4.5 m field canopies shelter triage beds and supplies.
 	for tent_index: int in range(2):
-		var tent_x: float = -17.25 if tent_index == 0 else -13.15
-		var tent_z: float = -5.55 if tent_index == 0 else 5.55
-		var tent: Node3D = PropFactory.make_triage_tent()
-		tent.name = "TemporaryTriageTent_%02d" % [tent_index + 1]
+		var tent_x: float = -16.25
+		var tent_z: float = -4.65 if tent_index == 0 else 4.65
+		var tent: Node3D = PropFactory.make_triage_tent(6.0, 4.5, 2.8)
+		tent.name = "OpenTriageCanopy_%02d" % [tent_index + 1]
 		tent.position = Vector3(tent_x, 0.0, tent_z)
 		_generated_root.add_child(tent)
 		var cot: Node3D = PropFactory.make_gurney()
-		cot.name = "TriageCotUnderCanvas"
-		cot.position = Vector3(tent_x, 0.0, tent_z - 0.10)
-		cot.rotation.y = PI * 0.5 if tent_index == 1 else 0.0
+		cot.name = "TriageCotUnderOpenCanvas"
+		cot.position = Vector3(tent_x - 0.35, 0.0, tent_z)
 		_generated_root.add_child(cot)
 		var iv_stand: Node3D = PropFactory.make_iv_stand()
-		iv_stand.position = Vector3(tent_x + 0.72, 0.0, tent_z + 0.56)
+		iv_stand.position = Vector3(tent_x - 1.18, 0.0, tent_z + 0.62)
 		_generated_root.add_child(iv_stand)
+		var privacy_screen: Node3D = PropFactory.make_medical_privacy_screen()
+		privacy_screen.position = Vector3(tent_x + 1.35, 0.0, tent_z - 0.48)
+		privacy_screen.rotation.y = -0.16 if tent_index == 0 else 0.16
+		_generated_root.add_child(privacy_screen)
+		var medical_cabinet: Node3D = PropFactory.make_cabinet(0.74, 1.50, 0.42, true)
+		medical_cabinet.name = "TriageMedicineSupplyCabinet"
+		medical_cabinet.position = Vector3(tent_x + 2.35, 0.0, tent_z + 0.74)
+		_generated_root.add_child(medical_cabinet)
 
 	var reception_desk: Node3D = PropFactory.make_desk()
 	reception_desk.name = "BrokenAdmissionsDesk_OverturnedCounterAndSplinteredPanels"
@@ -1229,12 +1384,144 @@ func _build_reception_lobby() -> void:
 	_generated_root.add_child(tipped_reception_chair)
 
 
+func _build_ground_medical_rooms() -> void:
+	var operating_table: Node3D = PropFactory.make_operating_table()
+	operating_table.position = Vector3(-10.0, 0.0, -5.35)
+	_generated_root.add_child(operating_table)
+	var surgical_lamp: Node3D = PropFactory.make_surgical_lamp()
+	surgical_lamp.position = Vector3(-10.0, 0.0, -5.35)
+	_generated_root.add_child(surgical_lamp)
+	var instrument_trolley: Node3D = PropFactory.make_instrument_trolley()
+	instrument_trolley.position = Vector3(-11.22, 0.0, -4.82)
+	instrument_trolley.rotation.y = 0.12
+	_generated_root.add_child(instrument_trolley)
+	var oxygen: Node3D = PropFactory.make_oxygen_cylinder()
+	oxygen.position = Vector3(-8.92, 0.0, -6.76)
+	_generated_root.add_child(oxygen)
+	var operating_cabinet: Node3D = PropFactory.make_cabinet(0.74, 1.92, 0.46, true)
+	operating_cabinet.position = Vector3(-11.30, 0.0, -6.92)
+	operating_cabinet.rotation.y = PI * 0.5
+	_generated_root.add_child(operating_cabinet)
+
+	var ect_chair: Node3D = PropFactory.make_ect_chair()
+	ect_chair.position = Vector3(-6.0, 0.0, 5.30)
+	_generated_root.add_child(ect_chair)
+	var ect_console: Node3D = PropFactory.make_ect_machine()
+	ect_console.position = Vector3(-7.18, 0.0, 6.25)
+	ect_console.rotation.y = PI
+	_generated_root.add_child(ect_console)
+	var ect_lead_a: Node3D = PropFactory.make_hanging_wire(
+		Vector3(-7.20, 1.15, 6.05), Vector3(-6.56, 1.62, 5.12), 0.16, Materials.cable_material()
+	)
+	ect_lead_a.name = "ECTElectrodeLeadToChair"
+	_generated_root.add_child(ect_lead_a)
+	var ect_lead_b: Node3D = PropFactory.make_hanging_wire(
+		Vector3(-7.16, 0.95, 6.08), Vector3(-5.46, 1.28, 5.04), 0.22, Materials.rusted_metal()
+	)
+	ect_lead_b.name = "ECTGroundReturnCable"
+	_generated_root.add_child(ect_lead_b)
+	var ect_supply_cabinet: Node3D = PropFactory.make_cabinet(0.78, 1.66, 0.44, true)
+	ect_supply_cabinet.position = Vector3(-4.68, 0.0, 6.95)
+	ect_supply_cabinet.rotation.y = PI
+	_generated_root.add_child(ect_supply_cabinet)
+
+	# Long mess tables and scattered chairs make the former dining room read as a day room.
+	for table_index: int in range(2):
+		var table_z: float = -4.90 if table_index == 0 else -6.62
+		var dining_table: Node3D = PropFactory.make_table(2.72, 0.84, 0.78, Materials.old_wood())
+		dining_table.name = "LongInstitutionalDiningTable_%02d" % [table_index + 1]
+		dining_table.position = Vector3(-2.0, 0.0, table_z)
+		_generated_root.add_child(dining_table)
+		for side_index: int in range(2):
+			var side: float = -1.0 if side_index == 0 else 1.0
+			var chair: Node3D = PropFactory.make_chair(table_index == 1 and side_index == 1)
+			chair.name = "RiotScatteredDiningChair"
+			chair.position = Vector3(
+				-2.0 + side * 1.58, 0.33 if table_index == 1 and side_index == 1 else 0.0, table_z
+			)
+			chair.rotation.y = -side * PI * 0.5
+			_generated_root.add_child(chair)
+
+	# The separate serving hatch is cut into the corridor wall beside the dining-room door.
+	PropFactory.box_piece(
+		_generated_root,
+		Vector3(1.12, 0.10, 0.66),
+		Vector3(-3.44, 1.49, -CORRIDOR_HALF_WIDTH),
+		Materials.brushed_steel(),
+		Vector3.ZERO,
+		false,
+		"DiningRoomServingWindowSteelLedge"
+	)
+	for support_x: float in [-3.83, -3.05]:
+		PropFactory.box_piece(
+			_generated_root,
+			Vector3(0.06, 0.34, 0.06),
+			Vector3(support_x, 1.27, -CORRIDOR_HALF_WIDTH),
+			Materials.rusted_metal(),
+			Vector3.ZERO,
+			false,
+			"ServingHatchLedgeBracket"
+		)
+	_add_sign_panel(
+		"MEALS / DAY ROOM",
+		Vector3(-3.44, 2.48, -(CORRIDOR_HALF_WIDTH - 0.20)),
+		0.0,
+		1.45,
+		0.32,
+		Materials.dark_steel(),
+		Color(0.80, 0.82, 0.72, 1.0),
+		0.0032,
+		20
+	)
+
+	# Two shower cubicles, tiled walls and paired sinks with cracked mirrors.
+	for stall_index: int in range(2):
+		var stall_x: float = 0.84 if stall_index == 0 else 3.16
+		var shower_stall: Node3D = PropFactory.make_shower_stall(1.34, 1.98, 2.12)
+		shower_stall.position = Vector3(stall_x, 0.0, 5.42)
+		_generated_root.add_child(shower_stall)
+		var basin: Node3D = PropFactory.make_sink_and_mirror()
+		basin.name = "ShowersWashBasinAndCrackedMirror"
+		basin.position = Vector3(stall_x, 0.0, 7.04)
+		basin.rotation.y = PI
+		PropFactory.combine_mesh_children(basin)
+		_generated_root.add_child(basin)
+
+	var shower_tile_material: StandardMaterial3D = Materials.dirty_tile()
+	shower_tile_material.vertex_color_use_as_albedo = true
+	_add_mesh(
+		_generated_root,
+		PropFactory.make_wall_tile_grid(Vector2(4.05, 2.75), 0.43, 891),
+		shower_tile_material,
+		Vector3(2.0, 1.39, SIDE_WALL_Z - 0.22),
+		"ShowerFarWallGroutAndStainedTiles"
+	)
+	var west_shower_tiles: MeshInstance3D = _add_mesh(
+		_generated_root,
+		PropFactory.make_wall_tile_grid(Vector2(4.82, 2.75), 0.43, 893),
+		shower_tile_material,
+		Vector3(0.18, 1.39, 5.25),
+		"ShowerWestWallGroutAndStainedTiles"
+	)
+	west_shower_tiles.rotation.y = -PI * 0.5
+	var east_shower_tiles: MeshInstance3D = _add_mesh(
+		_generated_root,
+		PropFactory.make_wall_tile_grid(Vector2(4.82, 2.75), 0.43, 897),
+		shower_tile_material,
+		Vector3(3.82, 1.39, 5.25),
+		"ShowerEastWallGroutAndStainedTiles"
+	)
+	east_shower_tiles.rotation.y = PI * 0.5
+
+
 func _is_upper_service_room(door_x: float, side: float) -> bool:
 	if is_equal_approx(door_x, -10.0) and side < 0.0:
 		return true
 	if is_equal_approx(door_x, -6.0) and side > 0.0:
 		return true
 	if is_equal_approx(door_x, 2.0):
+		return true
+	if is_equal_approx(door_x, 6.0) and side < 0.0:
 		return true
 	return false
 
@@ -1395,6 +1682,58 @@ func _build_upper_staff_and_pharmacy() -> void:
 	_generated_root.add_child(records_cabinet)
 
 
+func _build_upper_electrical_room() -> void:
+	var floor_y: float = UPPER_FLOOR_Y
+	var workbench: Node3D = PropFactory.make_table(1.35, 0.66, 0.82, Materials.rusted_metal())
+	workbench.name = "ElectricalRoomMaintenanceBench"
+	workbench.position = Vector3(6.84, floor_y, -4.72)
+	_generated_root.add_child(workbench)
+	var tool_cabinet: Node3D = PropFactory.make_cabinet(0.82, 1.86, 0.48, true)
+	tool_cabinet.name = "OpenElectricalToolCabinet"
+	tool_cabinet.position = Vector3(4.78, floor_y, -6.92)
+	_generated_root.add_child(tool_cabinet)
+	var file_shelf: Node3D = PropFactory.make_archive_shelf(0.96, 1.94, 0.48)
+	file_shelf.position = Vector3(7.30, floor_y, -7.05)
+	_generated_root.add_child(file_shelf)
+	var scattered_tools: Node3D = PropFactory.make_paper_scatter(6, 40911)
+	scattered_tools.position = Vector3(6.82, floor_y + 0.834, -4.68)
+	_generated_root.add_child(scattered_tools)
+
+	var drip_process: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	drip_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	drip_process.emission_box_extents = Vector3(0.15, 0.02, 0.15)
+	drip_process.direction = Vector3(0.0, -1.0, 0.0)
+	drip_process.spread = 2.0
+	drip_process.initial_velocity_min = 1.55
+	drip_process.initial_velocity_max = 2.05
+	drip_process.gravity = Vector3(0.0, -0.62, 0.0)
+	drip_process.scale_min = 0.35
+	drip_process.scale_max = 0.82
+	drip_process.color = Color(0.52, 0.68, 0.75, 0.72)
+	var drip_material: StandardMaterial3D = StandardMaterial3D.new()
+	drip_material.resource_name = "ColdRoofLeakDroplet"
+	drip_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	drip_material.albedo_color = Color(0.52, 0.70, 0.78, 0.64)
+	drip_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	drip_material.emission_enabled = true
+	drip_material.emission = Color(0.18, 0.31, 0.38, 1.0)
+	drip_material.emission_energy_multiplier = 0.32
+	var drip_mesh: QuadMesh = QuadMesh.new()
+	drip_mesh.size = Vector2(0.022, 0.085)
+	drip_mesh.material = drip_material
+	var roof_drips: GPUParticles3D = GPUParticles3D.new()
+	roof_drips.name = "ContinuousRainDripsThroughElectricalRoomRoof"
+	roof_drips.position = Vector3(6.70, floor_y + 4.18, -6.28)
+	roof_drips.amount = 48
+	roof_drips.lifetime = 1.70
+	roof_drips.preprocess = 0.8
+	roof_drips.emitting = true
+	roof_drips.visibility_aabb = AABB(Vector3(-0.5, -4.7, -0.5), Vector3(1.0, 5.2, 1.0))
+	roof_drips.process_material = drip_process
+	roof_drips.draw_pass_1 = drip_mesh
+	_generated_root.add_child(roof_drips)
+
+
 func _face_crt_toward(monitor: Node3D, target: Vector3) -> void:
 	var direction: Vector3 = target - monitor.position
 	direction.y = 0.0
@@ -1406,7 +1745,6 @@ func _face_crt_toward(monitor: Node3D, target: Vector3) -> void:
 func _build_wear_and_decals() -> void:
 	var grime: Texture2D = Materials.grime_decal_texture()
 	var plaster: Material = Materials.exposed_plaster()
-	var graffiti_material: Material = Materials.dried_graffiti_pigment()
 	var room_start_x: float = FOYER_CENTER_X + FOYER_LENGTH * 0.5
 
 	for story_index: int in range(STORY_OFFSETS.size()):
@@ -1417,66 +1755,82 @@ func _build_wear_and_decals() -> void:
 			var width: float = 0.42 + float(patch_index % 4) * 0.19
 			var height: float = 0.34 + float((patch_index + 2) % 5) * 0.15
 			var side: float = -1.0 if patch_index % 2 == 0 else 1.0
-			var wall_z: float = side * (CORRIDOR_HALF_WIDTH - 0.20)
+			var wall_normal: Vector3 = Vector3(0.0, 0.0, -side)
+			var wall_face_z: float = side * (CORRIDOR_HALF_WIDTH - CORRIDOR_WALL_THICKNESS * 0.5)
 			var peel: MeshInstance3D = MeshInstance3D.new()
 			peel.name = "PeelingPaintExposingWetPlaster"
 			peel.mesh = PropFactory.make_wall_peel_mesh(
 				width, height, patch_index + story_index * 31 + 41
 			)
 			peel.material_override = plaster
-			peel.position = Vector3(x_position, y_position, wall_z)
-			if side > 0.0:
+			peel.position = Vector3(x_position, y_position, wall_face_z)
+			if side < 0.0:
 				peel.rotation.y = PI
 			peel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_generated_root.add_child(peel)
 			if patch_index % 3 == 0:
-				var decal_yaw: float = PI if side > 0.0 else 0.0
-				_add_decal(
+				_add_wall_decal(
 					_generated_root,
 					grime,
-					Vector3(x_position + 0.38, y_position - 0.44, wall_z + side * 0.025),
-					Vector3(0.82, 1.14, 0.18),
-					Vector3(0.0, decal_yaw, 0.0),
-					Color(0.62, 0.68, 0.62, 0.86)
+					Vector3(
+						x_position + 0.38, y_position - 0.44, wall_face_z + wall_normal.z * 0.03
+					),
+					0.82,
+					1.14,
+					0.18,
+					wall_normal,
+					Color(0.62, 0.68, 0.62, 0.86),
+					"ProjectedDampGrimeOnWardWall"
 				)
 
-		# Every story receives original vector-painted scrawls, not font decals or Label3D graffiti.
+		# Paint only on the solid wall spans halfway between open cell gates and away from pilasters.
 		var graffiti_words: Array[String] = [
 			"NO EXIT", "STILL HERE", "WE ARE HERE", "LOOK AWAY", "LET ME OUT", "RIZOR LIED"
 		]
+		var graffiti_tints: Array[Color] = [
+			Color(0.67, 0.17, 0.12, 0.96),
+			Color(0.30, 0.43, 0.39, 0.96),
+			Color(0.72, 0.47, 0.20, 0.96)
+		]
+		var graffiti_wall_centers: Array[float] = [-4.0, 4.0, 12.0]
 		for graffiti_index: int in range(6):
-			var graffiti_x: float = -8.0 + float(graffiti_index) * 4.0
+			var graffiti_x: float = graffiti_wall_centers[int(graffiti_index / 2)]
 			var side: float = -1.0 if graffiti_index % 2 == 0 else 1.0
 			var graffiti_text: String = graffiti_words[
 				(graffiti_index + story_index * 2) % graffiti_words.size()
 			]
-			var graffiti_mesh: ArrayMesh = PropFactory.make_handwritten_graffiti(
-				graffiti_text, 2.70, 0.88, 6100 + story_index * 100 + graffiti_index
+			var wall_normal: Vector3 = Vector3(0.0, 0.0, -side)
+			var wall_face_z: float = side * (CORRIDOR_HALF_WIDTH - CORRIDOR_WALL_THICKNESS * 0.5)
+			var graffiti_texture: Texture2D = Materials.graffiti_decal_texture(
+				graffiti_text, 6100 + absi(graffiti_text.hash()), false
 			)
-			var graffiti: MeshInstance3D = MeshInstance3D.new()
-			graffiti.name = "HandPaintedRiotGraffiti_WithVariableBrushAndLongDrips"
-			graffiti.mesh = graffiti_mesh
-			graffiti.material_override = graffiti_material
-			graffiti.position = Vector3(
-				graffiti_x, floor_y + 2.14, side * (CORRIDOR_HALF_WIDTH - 0.27)
+			_add_wall_decal(
+				_generated_root,
+				graffiti_texture,
+				Vector3(graffiti_x, floor_y + 2.38, wall_face_z + wall_normal.z * 0.035),
+				2.22,
+				1.65,
+				0.26,
+				wall_normal,
+				graffiti_tints[graffiti_index % graffiti_tints.size()],
+				"AerosolRiotGraffiti_DecalOnly"
 			)
-			if side > 0.0:
-				graffiti.rotation.y = PI
-			graffiti.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_generated_root.add_child(graffiti)
 
-		# Leaking window joints leave irregular water trails on each story's exterior plaster.
+		# Exterior rain streaks project inward from the weather-facing wall surfaces.
 		for side: float in [-1.0, 1.0]:
-			var exterior_wall_z: float = side * (SIDE_WALL_Z - 0.22)
-			var exterior_yaw: float = PI if side > 0.0 else 0.0
+			var exterior_normal: Vector3 = Vector3(0.0, 0.0, side)
+			var exterior_z: float = side * (SIDE_WALL_Z + EXTERIOR_WALL_THICKNESS * 0.5 + 0.025)
 			for window_x: float in ROOM_DOOR_CENTERS:
-				_add_decal(
+				_add_wall_decal(
 					_generated_root,
 					grime,
-					Vector3(window_x + 0.55, floor_y + 2.62, exterior_wall_z),
-					Vector3(0.84, 1.36, 0.18),
-					Vector3(0.0, exterior_yaw, 0.0),
-					Color(0.48, 0.56, 0.54, 0.82)
+					Vector3(window_x + WINDOW_WIDTH * 0.5 + 0.30, floor_y + 2.62, exterior_z),
+					0.68,
+					1.30,
+					0.20,
+					exterior_normal,
+					Color(0.48, 0.56, 0.54, 0.82),
+					"ProjectedRainStreakBelowExteriorWindow"
 				)
 
 		for stain_index: int in range(18):
@@ -1484,57 +1838,90 @@ func _build_wear_and_decals() -> void:
 			var z_position: float = -1.72 + float((stain_index * 7) % 32) * 0.105
 			var stain_width: float = 0.66 + float(stain_index % 4) * 0.25
 			var stain_depth: float = 0.52 + float((stain_index + 2) % 3) * 0.21
-			_add_decal(
+			_add_floor_decal(
 				_generated_root,
 				grime,
-				Vector3(x_position, floor_y + 0.055, z_position),
-				Vector3(stain_width, stain_depth, 0.16),
-				Vector3(-PI * 0.5, 0.0, float(stain_index % 4) * 0.17),
+				Vector3(x_position, floor_y + 0.09, z_position),
+				stain_width,
+				stain_depth,
+				float(stain_index % 4) * 0.17,
 				Color(0.62, 0.67, 0.62, 0.78)
 			)
 
-	# A wet, arcing short circuit has spread water and bucket sediment across the upper corridor.
+	# Electrical-room roof runoff collects in an irregular puddle beneath the hole and cable tray.
 	for puddle_index: int in range(5):
-		var puddle_x: float = 4.0 + float(puddle_index % 3) * 1.45
-		var puddle_z: float = -0.92 + float(puddle_index) * 0.46
-		_add_decal(
+		var puddle_x: float = 5.10 + float(puddle_index % 3) * 0.86
+		var puddle_z: float = -6.38 + float(puddle_index) * 0.31
+		_add_floor_decal(
 			_generated_root,
 			grime,
-			Vector3(puddle_x, UPPER_FLOOR_Y + 0.058, puddle_z),
-			Vector3(1.55 + float(puddle_index % 2) * 0.55, 0.94, 0.16),
-			Vector3(-PI * 0.5, 0.0, float(puddle_index) * 0.22),
+			Vector3(puddle_x, UPPER_FLOOR_Y + 0.09, puddle_z),
+			1.42 + float(puddle_index % 2) * 0.34,
+			0.82,
+			float(puddle_index) * 0.22,
 			Color(0.45, 0.55, 0.54, 0.88)
 		)
 	for puddle_index: int in range(6):
 		var court_x: float = 22.4 + float(puddle_index) * 2.22
-		_add_decal(
+		_add_floor_decal(
 			_generated_root,
 			grime,
-			Vector3(court_x, 0.055, -4.7 + float(puddle_index % 4) * 2.6),
-			Vector3(2.2, 1.25, 0.18),
-			Vector3(-PI * 0.5, 0.0, 0.19 * float(puddle_index)),
+			Vector3(court_x, 0.09, -4.7 + float(puddle_index % 4) * 2.6),
+			2.2,
+			1.25,
+			0.19 * float(puddle_index),
 			Color(0.46, 0.55, 0.54, 0.80)
 		)
 
 
-func _add_decal(
+func _add_wall_decal(
 	parent: Node3D,
 	texture: Texture2D,
 	position: Vector3,
-	size: Vector3,
-	rotation: Vector3,
+	width: float,
+	height: float,
+	depth: float,
+	surface_normal: Vector3,
+	tint: Color,
+	decal_name: String
+) -> void:
+	var normal: Vector3 = surface_normal.normalized()
+	var local_x: Vector3 = Vector3.UP.cross(normal).normalized()
+	var local_y: Vector3 = normal.cross(local_x).normalized()
+	var decal: Decal = Decal.new()
+	decal.name = decal_name
+	decal.texture_albedo = texture
+	decal.modulate = tint
+	# Decal projects along local -Z: keep the texture upright and aim into the wall.
+	decal.transform = Transform3D(Basis(local_x, local_y, normal), position)
+	decal.size = Vector3(width, height, depth)
+	decal.upper_fade = 0.08
+	decal.lower_fade = 0.08
+	decal.normal_fade = 0.18
+	parent.add_child(decal)
+
+
+func _add_floor_decal(
+	parent: Node3D,
+	texture: Texture2D,
+	position: Vector3,
+	width: float,
+	depth: float,
+	yaw: float,
 	tint: Color
 ) -> void:
 	var decal: Decal = Decal.new()
-	decal.name = "ProjectedDampGrime"
+	decal.name = "ProjectedDampFloorGrime"
 	decal.texture_albedo = texture
 	decal.modulate = tint
-	decal.position = position
-	decal.rotation = rotation
-	decal.size = size
-	decal.upper_fade = 0.42
-	decal.lower_fade = 0.35
-	decal.normal_fade = 0.18
+	var local_x: Vector3 = Vector3(cos(yaw), 0.0, -sin(yaw))
+	var local_y: Vector3 = Vector3(-sin(yaw), 0.0, -cos(yaw))
+	decal.transform = Transform3D(Basis(local_x, local_y, Vector3.UP), position)
+	# Local -Z points down into the floor; local Y carries the footprint depth.
+	decal.size = Vector3(width, depth, 0.18)
+	decal.upper_fade = 0.30
+	decal.lower_fade = 0.22
+	decal.normal_fade = 0.20
 	parent.add_child(decal)
 
 
@@ -1547,114 +1934,148 @@ func _build_lighting() -> void:
 			fixture.position = Vector3(light_x, floor_y + WALL_HEIGHT - 0.16, 0.0)
 			_generated_root.add_child(fixture)
 			var ceiling_light: OmniLight3D = _new_omni(
-				"SicklyCeilingPool_Story%d" % [story_index + 1],
-				Vector3(light_x, floor_y + 3.78, 0.0),
-				Color(0.71, 0.86, 0.74, 1.0),
-				0.96,
-				6.6,
+				"ColdCeilingPool_Story%d" % [story_index + 1],
+				Vector3(light_x, floor_y + 3.82, 0.0),
+				Color(0.78, 0.88, 0.86, 1.0),
+				1.02,
+				12.0,
 				false
 			)
 			_generated_root.add_child(ceiling_light)
 			if story_index == 0 and light_index == 1:
 				_flicker_lamp = ceiling_light
 
-		# Four low-energy room pools cover alternating bays without shadow-map cost.
-		for room_index: int in range(4):
-			var room_x: float = ROOM_DOOR_CENTERS[room_index * 2]
+		# Broad, non-shadowed room pools and restrained wall-bounce fills keep corners legible.
+		for room_index: int in range(ROOM_DOOR_CENTERS.size()):
+			var room_x: float = ROOM_DOOR_CENTERS[room_index]
 			var room_side: float = -1.0 if room_index % 2 == 0 else 1.0
 			var room_fixture: Node3D = PropFactory.make_fluorescent_fixture()
-			room_fixture.position = Vector3(room_x, floor_y + WALL_HEIGHT - 0.20, room_side * 5.10)
-			room_fixture.scale = Vector3(0.72, 0.72, 0.72)
+			room_fixture.position = Vector3(room_x, floor_y + WALL_HEIGHT - 0.20, room_side * 5.08)
+			room_fixture.scale = Vector3(0.68, 0.68, 0.68)
 			_generated_root.add_child(room_fixture)
 			var room_light: OmniLight3D = _new_omni(
-				"ReadableWardCellFill_Story%d" % [story_index + 1],
-				Vector3(room_x, floor_y + 3.35, room_side * 5.10),
-				Color(0.67, 0.79, 0.72, 1.0),
-				0.52,
-				4.3,
+				"ReadableWardRoomPool_Story%d" % [story_index + 1],
+				Vector3(room_x, floor_y + 3.16, room_side * 5.08),
+				Color(0.72, 0.84, 0.79, 1.0),
+				0.48,
+				10.5,
 				false
 			)
 			_generated_root.add_child(room_light)
 
-		# Cold rain light skims a small subset of barred windows and reveals each cell silhouette.
+		for fill_x: float in [-4.0, 8.0]:
+			for side: float in [-1.0, 1.0]:
+				var wall_fill: OmniLight3D = _new_omni(
+					"SoftColdCorridorWallAndCornerFill",
+					Vector3(fill_x, floor_y + 2.42, side * 1.82),
+					Color(0.53, 0.68, 0.73, 1.0),
+					0.24,
+					10.0,
+					false
+				)
+				_generated_root.add_child(wall_fill)
+
+		# Cold rain light skims selected windows without casting additional shadow maps.
 		for side: float in [-1.0, 1.0]:
 			for window_x: float in [-6.0, 10.0]:
 				var moonbeam: SpotLight3D = SpotLight3D.new()
 				moonbeam.name = "BlueRainLightThroughCellWindow"
 				moonbeam.position = Vector3(window_x, floor_y + 2.85, side * (SIDE_WALL_Z + 0.42))
 				moonbeam.rotation.y = PI if side < 0.0 else 0.0
-				moonbeam.light_color = Color(0.40, 0.60, 0.69, 1.0)
-				moonbeam.light_energy = 1.05
-				moonbeam.spot_range = 6.2
-				moonbeam.spot_angle = 48.0
-				moonbeam.spot_angle_attenuation = 0.80
+				moonbeam.light_color = Color(0.48, 0.65, 0.72, 1.0)
+				moonbeam.light_energy = 0.72
+				moonbeam.spot_range = 9.0
+				moonbeam.spot_angle = 52.0
+				moonbeam.spot_angle_attenuation = 0.84
 				moonbeam.shadow_enabled = false
 				_generated_root.add_child(moonbeam)
 
-		# Red emergency lamps keep both ends and the switch corners readable in the haze.
+		# Emergency red remains an accent rather than washing out wayfinding.
 		for emergency_x: float in [-10.0, 14.0]:
 			var emergency_lamp: OmniLight3D = _new_omni(
-				"LowRedEmergencyCornerFill",
-				Vector3(emergency_x, floor_y + 2.72, -1.95),
-				Color(0.86, 0.24, 0.16, 1.0),
-				0.34,
-				3.8,
+				"RedEmergencyHallCornerFill",
+				Vector3(emergency_x, floor_y + 2.72, -1.85),
+				Color(0.92, 0.27, 0.20, 1.0),
+				0.22,
+				9.0,
 				false
 			)
 			_generated_root.add_child(emergency_lamp)
 
-	# The admissions rotunda is double height, so its fixtures hang near the roof slab.
+	# Double-height admissions receives a cool roof pool and softer stair-spill layers.
 	var lobby_fixture: Node3D = PropFactory.make_fluorescent_fixture()
 	lobby_fixture.position = Vector3(-15.7, TOTAL_BUILDING_HEIGHT - 0.46, 0.0)
 	_generated_root.add_child(lobby_fixture)
 	var lobby_fill: OmniLight3D = _new_omni(
-		"DoubleHeightAdmissionsPool",
+		"DoubleHeightAdmissionsColdFill",
 		Vector3(-15.7, TOTAL_BUILDING_HEIGHT - 1.10, 0.0),
-		Color(0.68, 0.83, 0.77, 1.0),
-		1.08,
-		8.0,
+		Color(0.76, 0.88, 0.85, 1.0),
+		1.12,
+		12.5,
 		false
 	)
 	_generated_root.add_child(lobby_fill)
+	for stair_light_index: int in range(3):
+		var stair_fraction: float = float(stair_light_index + 1) / 4.0
+		var stair_x: float = lerpf(STAIR_BOTTOM_X, STAIR_TOP_X, stair_fraction)
+		var stair_y: float = UPPER_FLOOR_Y * stair_fraction + 1.55
+		var stair_fill: OmniLight3D = _new_omni(
+			"ColdStairwellLandingAndTreadFill",
+			Vector3(stair_x, stair_y, 0.0),
+			Color(0.64, 0.79, 0.83, 1.0),
+			0.66,
+			11.5,
+			false
+		)
+		_generated_root.add_child(stair_fill)
 	for side: float in [-1.0, 1.0]:
 		for window_x: float in LOBBY_WINDOW_CENTERS:
 			var lobby_beam: SpotLight3D = SpotLight3D.new()
 			lobby_beam.name = "StormLightThroughAdmissionsWindow"
 			lobby_beam.position = Vector3(window_x, 3.0, side * (SIDE_WALL_Z + 0.42))
 			lobby_beam.rotation.y = PI if side < 0.0 else 0.0
-			lobby_beam.light_color = Color(0.43, 0.62, 0.69, 1.0)
-			lobby_beam.light_energy = 1.30
-			lobby_beam.spot_range = 8.0
+			lobby_beam.light_color = Color(0.50, 0.67, 0.73, 1.0)
+			lobby_beam.light_energy = 0.85
+			lobby_beam.spot_range = 10.0
 			lobby_beam.spot_angle = 54.0
 			lobby_beam.shadow_enabled = false
 			_generated_root.add_child(lobby_beam)
 
+	var pharmacy_fill: OmniLight3D = _new_omni(
+		"Pharmacy409BColdTaskLight",
+		Vector3(2.0, UPPER_FLOOR_Y + 2.95, -5.25),
+		Color(0.74, 0.88, 0.82, 1.0),
+		0.56,
+		10.5,
+		false
+	)
+	_generated_root.add_child(pharmacy_fill)
 	var exit_lamp: OmniLight3D = _new_omni(
 		"RedEmergencyExitSpill",
 		Vector3(BUILDING_HALF_LENGTH - 1.1, 2.72, 0.0),
-		Color(0.96, 0.19, 0.11, 1.0),
-		0.82,
-		5.4,
+		Color(0.96, 0.22, 0.15, 1.0),
+		0.48,
+		10.0,
 		false
 	)
 	_generated_root.add_child(exit_lamp)
 	var yard_lamp: OmniLight3D = _new_omni(
 		"SodiumLampInRainCourt",
 		Vector3(YARD_CENTER_X, 3.5, 4.7),
-		Color(0.68, 0.79, 0.68, 1.0),
-		1.22,
-		9.5,
+		Color(0.72, 0.83, 0.75, 1.0),
+		1.16,
+		12.0,
 		false
 	)
 	_generated_root.add_child(yard_lamp)
 	var broken_window_light: SpotLight3D = SpotLight3D.new()
 	broken_window_light.name = "ColdRainShaftThroughBrokenUpperWindow"
-	broken_window_light.position = Vector3(BUILDING_HALF_LENGTH + 0.34, UPPER_FLOOR_Y + 3.14, 0.0)
+	broken_window_light.position = Vector3(BUILDING_HALF_LENGTH + 0.34, UPPER_FLOOR_Y + 1.52, 0.0)
 	broken_window_light.rotation.y = PI * 0.5
-	broken_window_light.light_color = Color(0.42, 0.61, 0.69, 1.0)
-	broken_window_light.light_energy = 1.7
-	broken_window_light.spot_range = 8.8
-	broken_window_light.spot_angle = 56.0
+	broken_window_light.light_color = Color(0.48, 0.65, 0.73, 1.0)
+	broken_window_light.light_energy = 1.25
+	broken_window_light.spot_range = 11.5
+	broken_window_light.spot_angle = 60.0
 	broken_window_light.shadow_enabled = false
 	_generated_root.add_child(broken_window_light)
 	_build_window_rain()
