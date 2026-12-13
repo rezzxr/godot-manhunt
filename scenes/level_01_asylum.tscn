@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/build_asylum_level.gd" id="1_builder"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
@@ -83,30 +83,6 @@ radius = 0.012
 height = 0.024
 material = SubResource("DustMoteMaterial")
 
-[sub_resource type="ParticleProcessMaterial" id="RainProcess"]
-emission_shape = 3
-emission_box_extents = Vector3(17.0, 7.0, 21.5)
-direction = Vector3(0, -1, 0)
-spread = 2.0
-initial_velocity_min = 10.0
-initial_velocity_max = 15.0
-gravity = Vector3(0, -0.8, 0)
-scale_min = 0.65
-scale_max = 1.25
-color = Color(0.54, 0.68, 0.76, 0.58)
-
-[sub_resource type="StandardMaterial3D" id="RainMaterial"]
-shading_mode = 0
-albedo_color = Color(0.47, 0.63, 0.73, 0.48)
-transparency = 1
-emission_enabled = true
-emission = Color(0.15, 0.24, 0.28, 1)
-emission_energy_multiplier = 0.22
-
-[sub_resource type="QuadMesh" id="RainDropMesh"]
-material = SubResource("RainMaterial")
-size = Vector2(0.018, 0.42)
-
 [sub_resource type="ShaderMaterial" id="VHSMaterial"]
 shader = ExtResource("3_vhs_shader")
 shader_parameter/grain_strength = 0.018
@@ -123,7 +99,7 @@ build_architecture_collision = true
 environment = SubResource("Environment_asylum")
 
 [node name="IntakeDustMotes" type="GPUParticles3D" parent="."]
-position = Vector3(11.5, 3.0, 0)
+position = Vector3(-13.75, 3.0, -8.75)
 emitting = true
 amount = 180
 lifetime = 19.0
@@ -133,7 +109,7 @@ process_material = SubResource("DustProcess")
 draw_pass_1 = SubResource("DustMoteMesh")
 
 [node name="UpperDustMotes" type="GPUParticles3D" parent="."]
-position = Vector3(35.85, 6.9, 0)
+position = Vector3(-3.75, 6.9, 0)
 emitting = true
 amount = 140
 lifetime = 17.0
@@ -142,18 +118,8 @@ visibility_aabb = AABB(-12.45, -2.1, -17.3, 24.9, 4.4, 34.6)
 process_material = SubResource("DustProcess")
 draw_pass_1 = SubResource("DustMoteMesh")
 
-[node name="RainYardParticles" type="GPUParticles3D" parent="."]
-position = Vector3(-17.5, 7, 0)
-emitting = true
-amount = 460
-lifetime = 1.15
-preprocess = 1.2
-visibility_aabb = AABB(-17.5, -7, -22, 35, 15, 44)
-process_material = SubResource("RainProcess")
-draw_pass_1 = SubResource("RainDropMesh")
-
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(2.0, 0.02, 5.5)
+position = Vector3(-16.25, 0.1, -8.75)
 rotation = Vector3(0, -1.5708, 0)
 script = ExtResource("2_player")
 
