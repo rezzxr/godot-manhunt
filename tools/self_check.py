@@ -279,6 +279,7 @@ SELF_PROPERTIES = set(
     platform_velocity platform_surface_velocity platform_exclude_layers
     gravity mass physics_material_override collision_layer collision_mask
     input_ray_pickable max_slides slope_min_angle
+    global_position global_transform global_basis velocity
     """.split()
 )
 
@@ -441,6 +442,42 @@ def check_scene_contract() -> None:
 # ---------------------------------------------------------------------------
 # 6. gdformat --check
 # ---------------------------------------------------------------------------
+def check_plan_compiler() -> None:
+    tool = ROOT / "tools" / "plan_01_asylum.py"
+    if not tool.exists():
+        fail("tools/plan_01_asylum.py missing")
+        return
+    result = subprocess.run(
+        [sys.executable, str(tool), "--check", "--verify-data"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    if result.returncode != 0:
+        fail(f"plan compiler rejected the layout:\n{result.stdout}{result.stderr}")
+    else:
+        ok("level plan compiles, is watertight and level_plan_data.gd is current")
+
+
+def check_layout_coverage() -> None:
+    builder = ROOT / "scripts" / "build_asylum_level.gd"
+    if not builder.exists():
+        fail("scripts/build_asylum_level.gd missing")
+        return
+    code = builder.read_text(encoding="utf-8")
+    data = (ROOT / "scripts" / "level_plan_data.gd").read_text(encoding="utf-8")
+    kinds_block = re.search(r"const KIND_NAMES.*?\n\]", data, re.S)
+    if kinds_block is None:
+        fail("level_plan_data.gd has no KIND_NAMES table")
+        return
+    kinds = re.findall(r'"(\w+)"', kinds_block.group(0))
+    unhandled = [kind for kind in kinds if f'"{kind}"' not in code]
+    if unhandled:
+        fail(f"room kinds with no dressing branch: {', '.join(sorted(set(unhandled)))}")
+    else:
+        ok(f"all {len(kinds)} plan room kinds have a dressing branch")
+
+
 def check_gdformat() -> None:
     gdformat = GDFORMAT if GDFORMAT.exists() else shutil.which("gdformat")
     if not gdformat:
@@ -468,6 +505,8 @@ def main() -> int:
     check_identifier_resolution()
     check_arity()
     check_scene_contract()
+    check_plan_compiler()
+    check_layout_coverage()
     check_gdformat()
 
     for line in passes:
