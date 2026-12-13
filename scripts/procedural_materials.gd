@@ -71,12 +71,12 @@ static func fluorescent_tube() -> StandardMaterial3D:
 	if _material_cache.has("fluorescent_tube"):
 		return _material_cache["fluorescent_tube"] as StandardMaterial3D
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.resource_name = "Sick Green Fluorescent Phosphor"
-	material.albedo_color = Color(0.68, 0.79, 0.68, 1.0)
+	material.resource_name = "CoolWhiteFluorescentPhosphor"
+	material.albedo_color = Color(0.76, 0.83, 0.80, 1.0)
 	material.roughness = 0.24
 	material.metallic = 0.04
 	material.emission_enabled = true
-	material.emission = Color(0.55, 0.85, 0.70, 1.0)
+	material.emission = Color(0.74, 0.88, 0.83, 1.0)
 	material.emission_energy_multiplier = 1.65
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	_material_cache["fluorescent_tube"] = material
@@ -116,6 +116,12 @@ static func damp_floor_material() -> StandardMaterial3D:
 	return _pbr_material("damp_floor", Color(0.10, 0.14, 0.14, 1.0), 0.24, 0.24, 1319, false)
 
 
+static func charred_material() -> StandardMaterial3D:
+	return _pbr_material(
+		"charred_insulation", Color(0.055, 0.05, 0.048, 1.0), 0.94, 0.05, 1607, false
+	)
+
+
 static func cable_material() -> StandardMaterial3D:
 	return _pbr_material("aged_cable", Color(0.045, 0.052, 0.052, 1.0), 0.72, 0.05, 1409, false)
 
@@ -128,13 +134,30 @@ static func warning_paint() -> StandardMaterial3D:
 
 static func hospital_plaster() -> StandardMaterial3D:
 	return _subtle_hospital_finish(
-		"st_jude_washed_upper_plaster", Color(0.64, 0.67, 0.62, 1.0), 0.91, 1811, 0.055
+		"st_jude_peeling_light_gray_plaster", Color(0.56, 0.58, 0.57, 1.0), 0.91, 1811, 0.055
 	)
 
 
 static func hospital_wainscot() -> StandardMaterial3D:
 	return _subtle_hospital_finish(
-		"st_jude_faded_green_gray_oil_paint", Color(0.29, 0.36, 0.33, 1.0), 0.87, 1823, 0.045
+		"st_jude_faded_hospital_paint", Color(0.36, 0.45, 0.42, 1.0), 0.87, 1823, 0.045
+	)
+
+
+static func exposed_brick() -> StandardMaterial3D:
+	return _pbr_material(
+		"st_jude_exposed_brick_in_plaster_chips",
+		Color(0.44, 0.30, 0.24, 1.0),
+		0.95,
+		0.0,
+		1847,
+		true
+	)
+
+
+static func wet_yard_concrete() -> StandardMaterial3D:
+	return _pbr_material(
+		"rain_washed_yard_concrete", Color(0.30, 0.33, 0.33, 1.0), 0.42, 0.02, 1861, false
 	)
 
 
@@ -268,17 +291,19 @@ static func graffiti_decal_texture(
 					cursor_x + (float(column_index) + 0.5) * glyph_x_scale,
 					text_top + (float(row_index) + 0.5) * glyph_y_scale
 				)
-			# Two offset Gaussian layers build a dense core with a soft overspray halo.
-			_spray_ellipse(
-				image,
-				glyph_center + Vector2(0.7, -0.4),
-				glyph_x_scale * 0.78,
-				glyph_y_scale * 0.58,
-				0.28
-			)
-			_spray_ellipse(image, glyph_center, glyph_x_scale * 0.48, glyph_y_scale * 0.38, 0.82)
-			if row_index >= 5 and rng.randf() < 0.22:
-				drip_origins.append(glyph_center.x)
+				# Two offset Gaussian layers build a dense core with a soft overspray halo.
+				_spray_ellipse(
+					image,
+					glyph_center + Vector2(0.7, -0.4),
+					glyph_x_scale * 0.78,
+					glyph_y_scale * 0.58,
+					0.28
+				)
+				_spray_ellipse(
+					image, glyph_center, glyph_x_scale * 0.48, glyph_y_scale * 0.38, 0.82
+				)
+				if row_index >= 5 and rng.randf() < 0.22:
+					drip_origins.append(glyph_center.x)
 		cursor_x += glyph_x_scale * 6.0
 
 	var text_right: float = text_left + text_width

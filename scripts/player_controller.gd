@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
-signal footstep_emitted(world_position: Vector3, crouching: bool, sprinting: bool)
+## Clean first-person movement controller: acceleration, mouse look, jumping,
+## crouching, sprinting, head bob and the flashlight toggle. Audio synthesis and
+## footstep propagation intentionally live outside this script.
 
 const Materials = preload("res://scripts/procedural_materials.gd")
 
@@ -22,21 +24,17 @@ var _target_yaw: float = 0.0
 var _target_pitch: float = 0.0
 var _camera_height: float = 1.60
 var _bob_phase: float = 0.0
-var _step_timer: float = 0.0
-var _step_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _is_crouching: bool = false
 var _is_sprinting: bool = false
 
 @onready var _head: Node3D = $Head
 @onready var _collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var _flashlight: SpotLight3D = $Head/Camera3D/Flashlight
-@onready var _footsteps: AudioStreamPlayer3D = $Footsteps
 
 
 func _ready() -> void:
 	floor_snap_length = 0.20
 	safe_margin = 0.035
-	_step_rng.seed = 20050619
 	_target_yaw = rotation.y
 	_target_pitch = _head.rotation.x
 	_camera_height = _head.position.y
@@ -46,7 +44,6 @@ func _ready() -> void:
 	_capsule.height = standing_height
 	_collision_shape.position.y = standing_height * 0.5
 	_flashlight.light_projector = Materials.flashlight_gobo()
-	_footsteps.stream = _create_footstep_stream()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -106,7 +103,6 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	move_and_slide()
-	_update_footstep_timing(delta)
 
 
 func _update_crouch_and_head(delta: float) -> void:
@@ -125,50 +121,3 @@ func _update_crouch_and_head(delta: float) -> void:
 	var target_head_position: Vector3 = _head.position
 	target_head_position.y = _camera_height + bob_amount
 	_head.position = _head.position.lerp(target_head_position, 1.0 - exp(-12.0 * delta))
-
-
-func _update_footstep_timing(delta: float) -> void:
-	var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
-	if not is_on_floor() or horizontal_speed < 0.55:
-		_step_timer = 0.12
-		return
-	_step_timer += delta
-	var interval: float = 0.62
-	if _is_crouching:
-		interval = 0.76
-	elif _is_sprinting:
-		interval = 0.39
-	if _step_timer >= interval:
-		_step_timer = 0.0
-		_play_footstep()
-
-
-func _play_footstep() -> void:
-	_footsteps.pitch_scale = _step_rng.randf_range(0.90, 1.08)
-	_footsteps.volume_db = -15.0 if _is_crouching else (-6.5 if _is_sprinting else -9.0)
-	_footsteps.play()
-	footstep_emitted.emit(global_position, _is_crouching, _is_sprinting)
-
-
-func _create_footstep_stream() -> AudioStreamWAV:
-	var sample_rate: int = 22050
-	var sample_count: int = 3307
-	var samples: PackedByteArray = PackedByteArray()
-	samples.resize(sample_count * 2)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 890417
-	for sample_index: int in range(sample_count):
-		var time: float = float(sample_index) / float(sample_count)
-		var envelope: float = exp(-time * 13.5) * (1.0 - time * 0.38)
-		var low_thud: float = sin(float(sample_index) * 0.038) * 0.40
-		var heel_click: float = sin(float(sample_index) * 0.16) * 0.12
-		var room_noise: float = (rng.randf() * 2.0 - 1.0) * 0.14
-		var waveform: float = clampf((low_thud + heel_click + room_noise) * envelope, -0.92, 0.92)
-		samples.encode_s16(sample_index * 2, int(waveform * 32767.0))
-	var stream: AudioStreamWAV = AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = sample_rate
-	stream.stereo = false
-	stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
-	stream.data = samples
-	return stream

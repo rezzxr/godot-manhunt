@@ -6,14 +6,14 @@
 
 [sub_resource type="Environment" id="Environment_asylum"]
 background_mode = 1
-background_color = Color(0.012, 0.019, 0.022, 1)
+background_color = Color(0.012, 0.019, 0.023, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.31, 0.39, 0.37, 1)
-ambient_light_energy = 0.42
-ambient_light_sky_contribution = 0.18
+ambient_light_color = Color(0.34, 0.40, 0.43, 1)
+ambient_light_energy = 0.90
+ambient_light_sky_contribution = 0.15
 reflected_light_source = 0
 tonemap_mode = 2
-tonemap_exposure = 1.02
+tonemap_exposure = 1.25
 ssao_enabled = true
 ssao_radius = 1.55
 ssao_intensity = 1.28
@@ -31,18 +31,18 @@ glow_enabled = true
 glow_intensity = 0.34
 glow_bloom = 0.07
 fog_enabled = true
-fog_light_color = Color(0.20, 0.30, 0.30, 1)
+fog_light_color = Color(0.21, 0.30, 0.32, 1)
 fog_light_energy = 0.48
 fog_sun_scatter = 0.12
-fog_density = 0.006
+fog_density = 0.005
 fog_aerial_perspective = 0.28
 fog_sky_affect = 0.12
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.014
-volumetric_fog_albedo = Color(0.32, 0.43, 0.42, 1)
-volumetric_fog_emission = Color(0.008, 0.020, 0.018, 1)
+volumetric_fog_density = 0.007
+volumetric_fog_albedo = Color(0.34, 0.44, 0.46, 1)
+volumetric_fog_emission = Color(0.008, 0.020, 0.020, 1)
 volumetric_fog_emission_energy = 0.14
-volumetric_fog_length = 30.0
+volumetric_fog_length = 40.0
 volumetric_fog_detail_spread = 2.4
 volumetric_fog_gi_inject = 0.0
 volumetric_fog_ambient_inject = 0.15
@@ -52,7 +52,7 @@ volumetric_fog_temporal_reprojection_amount = 0.9
 adjustment_enabled = true
 adjustment_brightness = 1.04
 adjustment_contrast = 1.14
-adjustment_saturation = 0.74
+adjustment_saturation = 0.86
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.34
@@ -60,7 +60,7 @@ height = 1.78
 
 [sub_resource type="ParticleProcessMaterial" id="DustProcess"]
 emission_shape = 3
-emission_box_extents = Vector3(18, 3.1, 6.2)
+emission_box_extents = Vector3(11.0, 4.5, 12.5)
 direction = Vector3(0.15, 0.18, 0)
 spread = 180.0
 initial_velocity_min = 0.015
@@ -68,14 +68,14 @@ initial_velocity_max = 0.085
 gravity = Vector3(0, 0.012, 0)
 scale_min = 0.55
 scale_max = 1.35
-color = Color(0.68, 0.78, 0.69, 0.52)
+color = Color(0.68, 0.78, 0.72, 0.52)
 
 [sub_resource type="StandardMaterial3D" id="DustMoteMaterial"]
 shading_mode = 0
-albedo_color = Color(0.72, 0.82, 0.72, 0.58)
+albedo_color = Color(0.72, 0.82, 0.76, 0.58)
 transparency = 1
 emission_enabled = true
-emission = Color(0.45, 0.64, 0.52, 1)
+emission = Color(0.45, 0.64, 0.56, 1)
 emission_energy_multiplier = 0.35
 
 [sub_resource type="SphereMesh" id="DustMoteMesh"]
@@ -85,7 +85,7 @@ material = SubResource("DustMoteMaterial")
 
 [sub_resource type="ParticleProcessMaterial" id="RainProcess"]
 emission_shape = 3
-emission_box_extents = Vector3(7.0, 2.5, 7.0)
+emission_box_extents = Vector3(17.0, 7.0, 21.5)
 direction = Vector3(0, -1, 0)
 spread = 2.0
 initial_velocity_min = 10.0
@@ -122,38 +122,38 @@ build_collision = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_asylum")
 
-[node name="DustMotes" type="GPUParticles3D" parent="."]
-position = Vector3(0, 2.0, 0)
+[node name="AtriumDustMotes" type="GPUParticles3D" parent="."]
+position = Vector3(11.5, 3.0, 0)
 emitting = true
 amount = 180
 lifetime = 19.0
 preprocess = 6.0
-visibility_aabb = AABB(Vector3(-20, -2, -9), Vector3(40, 8, 18))
+visibility_aabb = AABB(-11.5, -3, -13, 23, 9.5, 26)
 process_material = SubResource("DustProcess")
 draw_pass_1 = SubResource("DustMoteMesh")
 
 [node name="UpperDustMotes" type="GPUParticles3D" parent="."]
-position = Vector3(4, 6.9, 0)
+position = Vector3(35.85, 6.9, 0)
 emitting = true
 amount = 140
 lifetime = 17.0
 preprocess = 5.0
-visibility_aabb = AABB(Vector3(-18, -7, -9), Vector3(36, 14, 18))
+visibility_aabb = AABB(-12.45, -2.1, -17.3, 24.9, 4.4, 34.6)
 process_material = SubResource("DustProcess")
 draw_pass_1 = SubResource("DustMoteMesh")
 
-[node name="RainCourtParticles" type="GPUParticles3D" parent="."]
-position = Vector3(28, 7, 0)
+[node name="RainYardParticles" type="GPUParticles3D" parent="."]
+position = Vector3(-17.5, 7, 0)
 emitting = true
 amount = 460
 lifetime = 1.15
 preprocess = 1.2
-visibility_aabb = AABB(Vector3(-9, -7, -9), Vector3(18, 9, 18))
+visibility_aabb = AABB(-17.5, -7, -22, 35, 15, 44)
 process_material = SubResource("RainProcess")
 draw_pass_1 = SubResource("RainDropMesh")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(-18.3, 0, 2.2)
+position = Vector3(2.0, 0.1, 5.5)
 rotation = Vector3(0, -1.5708, 0)
 script = ExtResource("2_player")
 
@@ -168,22 +168,16 @@ position = Vector3(0, 1.60, 0)
 current = true
 fov = 76.0
 near = 0.05
-far = 100.0
+far = 140.0
 
 [node name="Flashlight" type="SpotLight3D" parent="Player/Head/Camera3D"]
 position = Vector3(0, -0.08, -0.10)
-light_color = Color(0.78, 0.88, 0.82, 1)
+light_color = Color(0.80, 0.89, 0.85, 1)
 light_energy = 3.4
 shadow_enabled = true
 spot_range = 25.0
 spot_angle = 37.0
 spot_angle_attenuation = 0.72
-
-[node name="Footsteps" type="AudioStreamPlayer3D" parent="Player"]
-position = Vector3(0, 0.16, 0)
-volume_db = -9.0
-max_distance = 18.0
-unit_size = 3.0
 
 [node name="VHSOverlay" type="CanvasLayer" parent="Player"]
 layer = 100
