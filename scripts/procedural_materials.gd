@@ -9,43 +9,43 @@ static var _texture_cache: Dictionary = {}
 
 
 static func cracked_concrete() -> StandardMaterial3D:
-	return _pbr_material("cracked_concrete", Color(0.34, 0.37, 0.35, 1.0), 0.94, 0.06, 101, true)
+	return _pbr_material("cracked_concrete", Color(0.47, 0.49, 0.46, 1.0), 0.90, 0.04, 101, true)
 
 
 static func dirty_tile() -> StandardMaterial3D:
-	return _pbr_material("dirty_tile", Color(0.39, 0.43, 0.40, 1.0), 0.76, 0.12, 211, true)
+	return _pbr_material("dirty_tile", Color(0.55, 0.59, 0.56, 1.0), 0.62, 0.10, 211, true)
 
 
 static func chipped_paint() -> StandardMaterial3D:
-	return _pbr_material("chipped_paint", Color(0.39, 0.46, 0.43, 1.0), 0.91, 0.03, 307, true)
+	return _pbr_material("chipped_paint", Color(0.50, 0.56, 0.52, 1.0), 0.88, 0.03, 307, true)
 
 
 static func exposed_plaster() -> StandardMaterial3D:
-	return _pbr_material("exposed_plaster", Color(0.25, 0.28, 0.27, 1.0), 0.96, 0.01, 419, true)
+	return _pbr_material("exposed_plaster", Color(0.38, 0.40, 0.38, 1.0), 0.92, 0.01, 419, true)
 
 
 static func rusted_metal() -> StandardMaterial3D:
-	return _pbr_material("rusted_metal", Color(0.31, 0.20, 0.13, 1.0), 0.78, 0.58, 523, true)
+	return _pbr_material("rusted_metal", Color(0.42, 0.28, 0.18, 1.0), 0.80, 0.45, 523, true)
 
 
 static func brushed_steel() -> StandardMaterial3D:
-	return _pbr_material("brushed_steel", Color(0.32, 0.37, 0.36, 1.0), 0.42, 0.82, 601, false)
+	return _pbr_material("brushed_steel", Color(0.55, 0.58, 0.60, 1.0), 0.52, 0.72, 601, false)
 
 
 static func dark_steel() -> StandardMaterial3D:
-	return _pbr_material("dark_steel", Color(0.105, 0.13, 0.13, 1.0), 0.56, 0.71, 719, false)
+	return _pbr_material("dark_steel", Color(0.22, 0.24, 0.25, 1.0), 0.62, 0.60, 719, false)
 
 
 static func old_wood() -> StandardMaterial3D:
-	return _pbr_material("old_wood", Color(0.23, 0.17, 0.12, 1.0), 0.87, 0.02, 823, true)
+	return _pbr_material("old_wood", Color(0.40, 0.31, 0.22, 1.0), 0.86, 0.02, 823, true)
 
 
 static func worn_vinyl() -> StandardMaterial3D:
-	return _pbr_material("worn_vinyl", Color(0.24, 0.29, 0.27, 1.0), 0.61, 0.04, 907, false)
+	return _pbr_material("worn_vinyl", Color(0.72, 0.70, 0.66, 1.0), 0.72, 0.03, 907, false)
 
 
 static func rubber() -> StandardMaterial3D:
-	return _pbr_material("black_rubber", Color(0.055, 0.065, 0.063, 1.0), 0.83, 0.02, 1009, false)
+	return _pbr_material("black_rubber", Color(0.10, 0.11, 0.11, 1.0), 0.86, 0.02, 1009, false)
 
 
 static func dirty_glass() -> StandardMaterial3D:
@@ -113,7 +113,7 @@ static func emergency_glow() -> StandardMaterial3D:
 
 
 static func damp_floor_material() -> StandardMaterial3D:
-	return _pbr_material("damp_floor", Color(0.10, 0.14, 0.14, 1.0), 0.24, 0.24, 1319, false)
+	return _pbr_material("damp_floor", Color(0.16, 0.20, 0.20, 1.0), 0.58, 0.18, 1319, false)
 
 
 static func charred_material() -> StandardMaterial3D:
@@ -128,27 +128,33 @@ static func cable_material() -> StandardMaterial3D:
 
 static func warning_paint() -> StandardMaterial3D:
 	return _pbr_material(
-		"faded_warning_paint", Color(0.49, 0.26, 0.12, 1.0), 0.88, 0.04, 1511, false
+		"faded_warning_paint", Color(0.62, 0.38, 0.18, 1.0), 0.85, 0.04, 1511, false
+	)
+
+
+static func washed_enamel() -> StandardMaterial3D:
+	return _pbr_material(
+		"st_jude_washed_enamel_sign_plate", Color(0.70, 0.73, 0.70, 1.0), 0.46, 0.18, 1517, false
 	)
 
 
 static func hospital_plaster() -> StandardMaterial3D:
 	return _subtle_hospital_finish(
-		"st_jude_peeling_light_gray_plaster", Color(0.56, 0.58, 0.57, 1.0), 0.91, 1811, 0.055
+		"st_jude_peeling_light_gray_plaster", Color(0.66, 0.67, 0.65, 1.0), 0.88, 1811, 0.055
 	)
 
 
 static func hospital_wainscot() -> StandardMaterial3D:
 	return _subtle_hospital_finish(
-		"st_jude_faded_hospital_paint", Color(0.36, 0.45, 0.42, 1.0), 0.87, 1823, 0.045
+		"st_jude_faded_hospital_paint", Color(0.46, 0.55, 0.51, 1.0), 0.86, 1823, 0.045
 	)
 
 
 static func exposed_brick() -> StandardMaterial3D:
 	return _pbr_material(
 		"st_jude_exposed_brick_in_plaster_chips",
-		Color(0.44, 0.30, 0.24, 1.0),
-		0.95,
+		Color(0.52, 0.36, 0.29, 1.0),
+		0.93,
 		0.0,
 		1847,
 		true
@@ -157,16 +163,36 @@ static func exposed_brick() -> StandardMaterial3D:
 
 static func wet_yard_concrete() -> StandardMaterial3D:
 	return _pbr_material(
-		"rain_washed_yard_concrete", Color(0.30, 0.33, 0.33, 1.0), 0.42, 0.02, 1861, false
+		"rain_washed_yard_concrete", Color(0.38, 0.41, 0.41, 1.0), 0.85, 0.02, 1861, false
 	)
 
 
 static func matte_linoleum() -> StandardMaterial3D:
 	var material: StandardMaterial3D = _subtle_hospital_finish(
-		"st_jude_matte_linoleum", Color(0.39, 0.43, 0.40, 1.0), 0.88, 1831, 0.055
+		"st_jude_matte_linoleum", Color(0.52, 0.55, 0.51, 1.0), 0.86, 1831, 0.055
 	)
 	material.vertex_color_use_as_albedo = true
 	return material
+
+
+static func ceiling_paint() -> StandardMaterial3D:
+	return _subtle_hospital_finish(
+		"st_jude_ceiling_paint", Color(0.74, 0.75, 0.72, 1.0), 0.89, 1857, 0.030
+	)
+
+
+static func clinical_wall_tile() -> StandardMaterial3D:
+	var material: StandardMaterial3D = _subtle_hospital_finish(
+		"st_jude_clinical_wall_tile", Color(0.70, 0.74, 0.72, 1.0), 0.64, 1871, 0.040
+	)
+	material.uv1_scale = Vector3(2.6, 2.6, 2.6)
+	return material
+
+
+static func wet_floor_sheen() -> StandardMaterial3D:
+	return _pbr_material(
+		"standing_water_sheen", Color(0.14, 0.19, 0.21, 0.88), 0.30, 0.35, 1889, false
+	)
 
 
 static func _subtle_hospital_finish(
@@ -195,7 +221,7 @@ static func _subtle_hospital_finish(
 
 static func medical_canvas() -> StandardMaterial3D:
 	var material: StandardMaterial3D = _pbr_material(
-		"stained_triage_canvas", Color(0.35, 0.39, 0.33, 1.0), 0.96, 0.0, 1613, false
+		"stained_triage_canvas", Color(0.46, 0.46, 0.38, 1.0), 0.95, 0.0, 1613, false
 	)
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material
@@ -203,7 +229,7 @@ static func medical_canvas() -> StandardMaterial3D:
 
 static func aged_paper() -> StandardMaterial3D:
 	var material: StandardMaterial3D = _pbr_material(
-		"yellowed_medical_paper", Color(0.53, 0.49, 0.39, 1.0), 0.98, 0.0, 1709, false
+		"yellowed_medical_paper", Color(0.72, 0.68, 0.55, 1.0), 0.98, 0.0, 1709, false
 	)
 	material.vertex_color_use_as_albedo = true
 	return material
@@ -550,7 +576,7 @@ static func _pbr_material(
 	material.detail_mask = _noise_texture(seed + 89, 0.043, false, 128)
 	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-	material.uv1_scale = Vector3(1.8, 1.8, 1.8)
+	material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	if height_mapping:

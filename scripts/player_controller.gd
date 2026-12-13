@@ -18,6 +18,7 @@ const Materials = preload("res://scripts/procedural_materials.gd")
 @export var jump_velocity: float = 4.0
 @export var standing_height: float = 1.78
 @export var crouching_height: float = 1.16
+@export var step_height: float = 0.42
 
 var _capsule: CapsuleShape3D = CapsuleShape3D.new()
 var _target_yaw: float = 0.0
@@ -102,7 +103,26 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not _is_crouching:
 		velocity.y = jump_velocity
 
+	_try_step_up(delta)
 	move_and_slide()
+
+
+func _try_step_up(delta: float) -> void:
+	# Climb the 0.18 m stair risers, thresholds and kerbs the level is built from.
+	if not is_on_floor():
+		return
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	if horizontal.length() < 0.25:
+		return
+	var probe: Vector3 = horizontal.normalized() * maxf(0.28, horizontal.length() * delta * 1.5)
+	if not test_move(global_transform, probe):
+		return
+	var lift: Vector3 = Vector3(0.0, step_height, 0.0)
+	if test_move(global_transform, lift):
+		return
+	if test_move(global_transform.translated(lift), probe):
+		return
+	global_position += lift
 
 
 func _update_crouch_and_head(delta: float) -> void:
