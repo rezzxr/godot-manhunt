@@ -3314,7 +3314,10 @@ static func _torus_normal(u: float, v: float) -> Vector3:
 static func _basis_from_y(direction: Vector3) -> Basis:
 	if direction.length_squared() < 0.000001:
 		return Basis.IDENTITY
-	return Basis(Quaternion(Vector3.UP, direction.normalized()))
+	var normalized_direction: Vector3 = direction.normalized()
+	if absf(normalized_direction.dot(Vector3.UP)) > 0.999:
+		return Basis.IDENTITY if normalized_direction.y > 0.0 else Basis(Vector3.RIGHT, PI)
+	return Basis.looking_at(direction.normalized(), Vector3.UP) * Basis(Vector3.RIGHT, -PI * 0.5)
 
 
 static func _add_tube_between(

@@ -1,8 +1,7 @@
 extends CharacterBody3D
 
 ## Clean first-person movement controller: acceleration, mouse look, jumping,
-## crouching, sprinting, head bob and the flashlight toggle. Audio synthesis and
-## footstep propagation intentionally live outside this script.
+## crouching, sprinting, head bob and the flashlight toggle.
 
 const Materials = preload("res://scripts/procedural_materials.gd")
 

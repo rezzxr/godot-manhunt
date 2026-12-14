@@ -9,19 +9,27 @@ static var _texture_cache: Dictionary = {}
 
 
 static func cracked_concrete() -> StandardMaterial3D:
-	return _pbr_material("cracked_concrete", Color(0.47, 0.49, 0.46, 1.0), 0.90, 0.04, 101, true)
+	return _triplanar_finish(
+		_pbr_material("cracked_concrete", Color(0.47, 0.49, 0.46, 1.0), 0.88, 0.0, 101, false)
+	)
 
 
 static func dirty_tile() -> StandardMaterial3D:
-	return _pbr_material("dirty_tile", Color(0.55, 0.59, 0.56, 1.0), 0.62, 0.10, 211, true)
+	return _triplanar_finish(
+		_pbr_material("dirty_tile", Color(0.55, 0.59, 0.56, 1.0), 0.88, 0.0, 211, false)
+	)
 
 
 static func chipped_paint() -> StandardMaterial3D:
-	return _pbr_material("chipped_paint", Color(0.50, 0.56, 0.52, 1.0), 0.88, 0.03, 307, true)
+	return _triplanar_finish(
+		_pbr_material("chipped_paint", Color(0.50, 0.56, 0.52, 1.0), 0.88, 0.0, 307, false)
+	)
 
 
 static func exposed_plaster() -> StandardMaterial3D:
-	return _pbr_material("exposed_plaster", Color(0.38, 0.40, 0.38, 1.0), 0.92, 0.01, 419, true)
+	return _triplanar_finish(
+		_pbr_material("exposed_plaster", Color(0.38, 0.40, 0.38, 1.0), 0.88, 0.0, 419, false)
+	)
 
 
 static func rusted_metal() -> StandardMaterial3D:
@@ -151,19 +159,23 @@ static func hospital_wainscot() -> StandardMaterial3D:
 
 
 static func exposed_brick() -> StandardMaterial3D:
-	return _pbr_material(
-		"st_jude_exposed_brick_in_plaster_chips",
-		Color(0.52, 0.36, 0.29, 1.0),
-		0.93,
-		0.0,
-		1847,
-		true
+	return _triplanar_finish(
+		_pbr_material(
+			"st_jude_exposed_brick_in_plaster_chips",
+			Color(0.52, 0.36, 0.29, 1.0),
+			0.88,
+			0.0,
+			1847,
+			false
+		)
 	)
 
 
 static func wet_yard_concrete() -> StandardMaterial3D:
-	return _pbr_material(
-		"rain_washed_yard_concrete", Color(0.38, 0.41, 0.41, 1.0), 0.85, 0.02, 1861, false
+	return _triplanar_finish(
+		_pbr_material(
+			"rain_washed_yard_concrete", Color(0.38, 0.41, 0.41, 1.0), 0.88, 0.0, 1861, false
+		)
 	)
 
 
@@ -195,6 +207,14 @@ static func wet_floor_sheen() -> StandardMaterial3D:
 	)
 
 
+static func _triplanar_finish(material: StandardMaterial3D) -> StandardMaterial3D:
+	material.uv1_triplanar = true
+	material.roughness = 0.88
+	material.roughness_texture = null
+	material.metallic = 0.0
+	return material
+
+
 static func _subtle_hospital_finish(
 	key: String, base_color: Color, roughness: float, seed: int, normal_scale: float
 ) -> StandardMaterial3D:
@@ -204,8 +224,10 @@ static func _subtle_hospital_finish(
 	material.resource_name = key
 	material.albedo_color = base_color
 	material.albedo_texture = _noise_texture(seed, 0.012, false, 256)
-	material.roughness = roughness
-	material.roughness_texture = _noise_texture(seed + 11, 0.018, false, 256)
+	material.roughness = 0.88
+	material.roughness_texture = null
+	material.uv1_triplanar = true
+	material.uv1_scale = Vector3(1.0, 1.0, 1.0)
 	material.normal_enabled = true
 	material.normal_texture = _noise_texture(seed + 23, 0.025, true, 256)
 	material.normal_scale = normal_scale
