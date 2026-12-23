@@ -1,0 +1,16 @@
+{
+  "id": "ch01_triage_board",
+  "title": "Triage Board - Ward B Overflow",
+  "chapter": 1,
+  "type": "board",
+  "author": "Charge Nurse A. Reyes",
+  "date": "22 OCT 2006",
+  "location": "St. Jude Asylum, Yard Tent 3",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_batch_409b"
+  ],
+  "pitty_tag": "first_document",
+  "summary": "The night's triage board: 41 patients, 6 restraints, one missing chart.",
+  "text": "TRANSFER - MERCER DEPT. OF HEALTH\nST. JUDE ASYLUM / OVERFLOW SORTING - WARD B\n\n18:40  Evening round completed. Two (2) patients refuse oral medication.\n19:05  Ward B dispensing. Batch barcode reads 409-B. Pharmacy slip says 409-A.\n       Called Dr. Chen's office. No answer. Used the stock on hand.\n19:50  Four (4) patients report \"the floor is moving\". One laughs for eleven\n       minutes. Pupils equal, no fever, no trauma.\n20:15  Restraint protocol requested. Orderly Kessner declines to sign.\n20:30  Two patients attempt the east fire door. Gate detail holds the door.\n21:10  Patient #B-114 (male, no wristband) found conscious in Tent 3.\n       No chart. No transfer paperwork. He keeps asking where the storm is.\n\nNurse note, bottom of board: We are not a sorting point. We are a holding pen\nwith a generator. If anyone from the Department asks, this board never existed."
+}

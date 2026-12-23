@@ -1,35 +1,70 @@
-; Godot Engine project configuration file.
-; Open this folder with Godot 4.7.2 (Forward Plus renderer).
+; Mercer Syndrome - Godot 4.7.2 project configuration.
+; Forward+ renderer, GDScript only, Windows x64 target.
+
 config_version=5
 
 [application]
-config/name="Mercer Syndrome — St. Jude Asylum"
-config/description="A two-storey procedural asylum stealth-thriller set during the October 22, 2006 riot at St. Jude Asylum."
-run/main_scene="res://scenes/level_01_asylum.tscn"
+
+config/name="Mercer Syndrome"
+config/description="Third-person psychological stealth thriller. St. Jude Asylum, Mercer City, October 2006."
+run/main_scene="res://scenes/menus/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://assets/icons/icon.svg"
+boot_splash/bg_color=Color(0.021, 0.024, 0.027, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+EventBus="*res://scripts/core/event_bus.gd"
+StoryFlags="*res://scripts/core/story_flags.gd"
+GameState="*res://scripts/core/game_state.gd"
+SettingsManager="*res://scripts/core/settings_manager.gd"
+AudioDirector="*res://scripts/audio/audio_director.gd"
+ItemDatabase="*res://scripts/inventory/item_database.gd"
+InventorySystem="*res://scripts/inventory/inventory_system.gd"
+DocumentDB="*res://scripts/documents/document_database.gd"
+DialogueDB="*res://scripts/dialogue/dialogue_database.gd"
+DialogueRunner="*res://scripts/dialogue/dialogue_runner.gd"
+PittyCore="*res://scripts/pitty/pitty_core.gd"
+ObjectiveTracker="*res://scripts/story/objective_tracker.gd"
+SaveManager="*res://scripts/save/save_manager.gd"
+EndingManager="*res://scripts/endings/ending_manager.gd"
+SceneRouter="*res://scripts/core/scene_router.gd"
+ChapterDirector="*res://scripts/core/chapter_director.gd"
+StealthDirector="*res://scripts/stealth/stealth_director.gd"
+GameHUD="*res://scenes/ui/game_hud.tscn"
 
 [display]
-window/size/viewport_width=1600
-window/size/viewport_height=900
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/size/window_width_override=1600
 window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[audio]
+
+buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"
 
 [input]
+
 move_forward={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 87)]
+"events": [Object(InputEventKey, "physical_keycode": 87), Object(InputEventKey, "physical_keycode": 4194320)]
 }
 move_back={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 83)]
+"events": [Object(InputEventKey, "physical_keycode": 83), Object(InputEventKey, "physical_keycode": 4194322)]
 }
 move_left={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 65)]
+"events": [Object(InputEventKey, "physical_keycode": 65), Object(InputEventKey, "physical_keycode": 4194319)]
 }
 move_right={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 68)]
+"events": [Object(InputEventKey, "physical_keycode": 68), Object(InputEventKey, "physical_keycode": 4194321)]
 }
 sprint={
 "deadzone": 0.2,
@@ -37,33 +72,97 @@ sprint={
 }
 crouch={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 4194326)]
+"events": [Object(InputEventKey, "physical_keycode": 4194326), Object(InputEventKey, "physical_keycode": 67)]
 }
 jump={
 "deadzone": 0.2,
 "events": [Object(InputEventKey, "physical_keycode": 32)]
 }
+interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 69)]
+}
+takedown={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 81)]
+}
+attack={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 70), Object(InputEventMouseButton, "button_index": 1)]
+}
+block={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 82)]
+}
+dodge={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 86)]
+}
+aim={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 90), Object(InputEventMouseButton, "button_index": 2)]
+}
 flashlight={
 "deadzone": 0.2,
-"events": [Object(InputEventKey, "physical_keycode": 70)]
+"events": [Object(InputEventKey, "physical_keycode": 76)]
 }
-toggle_mouse={
+inventory={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 73)]
+}
+documents={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 74)]
+}
+objectives={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194306)]
+}
+pause={
 "deadzone": 0.2,
 "events": [Object(InputEventKey, "physical_keycode": 4194305)]
 }
+quicksave={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194336)]
+}
+quickload={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194340)]
+}
+skip_cinematic={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 32), Object(InputEventKey, "physical_keycode": 4194309)]
+}
+toggle_mouse={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194332)]
+}
 
-[rendering]
-renderer/rendering_method="forward_plus"
-renderer/rendering_method.mobile="mobile"
-environment/defaults/default_clear_color=Color(0.012, 0.018, 0.022, 1)
-textures/default_filters/use_nearest_mipmap_filter=false
-anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/screen_space_roughness_limiter/enabled=true
-anti_aliasing/quality/screen_space_roughness_limiter/amount=0.18
-anti_aliasing/quality/screen_space_roughness_limiter/limit=0.22
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="NPC"
+3d_physics/layer_4="Interaction"
 
 [physics]
+
 3d/default_gravity=9.8
 3d/default_gravity_vector=Vector3(0, -1, 0)
 3d/physics_engine="GodotPhysics3D"
 
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+environment/defaults/default_clear_color=Color(0.016, 0.019, 0.023, 1)
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/screen_space_aa=0
+anti_aliasing/quality/use_taa=true
+anti_aliasing/quality/use_debanding=true
+lights_and_shadows/positional_shadow/atlas_size=4096
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2
+global_illumination/gi/use_half_resolution=true
+occlusion_culling/use_occlusion_culling=true

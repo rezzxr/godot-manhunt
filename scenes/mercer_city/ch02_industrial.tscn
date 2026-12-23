@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/mercer_city/ch02_industrial.gd" id="1_level"]
+
+[node name="Ch02Industrial" type="Node3D"]
+script = ExtResource("1_level")

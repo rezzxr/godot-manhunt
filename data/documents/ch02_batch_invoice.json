@@ -1,0 +1,17 @@
+{
+  "id": "ch02_batch_invoice",
+  "title": "Transfer Invoice - Batch #409-B",
+  "chapter": 2,
+  "type": "invoice",
+  "author": "Ost Arcues / Dr. E. Chen (sig.)",
+  "date": "14 OCT 2006",
+  "location": "Mercer Industrial, dispatch office",
+  "evidence_weight": 2,
+  "flags": [
+    "has_409b_invoice",
+    "knows_chen_signed"
+  ],
+  "pitty_tag": "invoice_clue",
+  "summary": "The warehouse invoice tying Batch 409-B to Dr. Chen's signature.",
+  "text": "OST ARCUES - INTERNAL TRANSFER / NOT FOR RESALE\nInvoice 409-B-0117\n\nConsignee: St. Jude Asylum, Ward B dispensing\nContents:  Beta-batch stabiliser, cartons (12), lot 409-B\nClearance: PENDING - beta-batch released for laboratory comparison only\nTransport: unmarked van, Vantage Security escort (1)\nSigned out by: E. Chen, Deputy Curator, ViJuda\nReceived by: [blank]\n\nStamped across the bottom in red:\n\n    DO NOT DISPENSE. BETA LOT. COMPARISON STOCK ONLY.\n    DESTROY BY 31 OCT IF NOT RETURNED.\n\nSomeone has written under the stamp, in pencil, in a hand that is trying very\nhard to be calm: \"Nobody at the ward has seen this stamp. It arrived in the\nsame crate as the ward stock. If it gets dispensed, it will not be a pharmacy\nerror. It will be the paperwork.\""
+}

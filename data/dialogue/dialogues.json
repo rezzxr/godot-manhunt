@@ -1,0 +1,945 @@
+{
+  "dialogues": {
+    "ch01_wakeup": {
+      "id": "ch01_wakeup",
+      "speaker_default": "PITTY",
+      "priority": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "PITTY",
+          "text": "Don't move. Count the exits before you open your eyes.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "Who is this?",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "PITTY",
+          "text": "Wrong question. Right now there are four ways out of this tent and one of them is the floor.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "I don't... I'm in a hospital?",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "PITTY",
+          "text": "You're in a body that is lying on a cot in a tent in a storm. Somebody took your chart. Sit up slowly. Left arm first.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "LENNY",
+          "text": "I know that voice. I don't know where from.",
+          "next": ""
+        },
+        {
+          "id": "n6",
+          "speaker": "PITTY",
+          "text": "You'll remember in a minute. Then you'll wish you hadn't. Get up. The generator is going to fail before midnight and this canvas will not stop anything.",
+          "next": ""
+        }
+      ]
+    },
+    "ch01_gate": {
+      "id": "ch01_gate",
+      "speaker_default": "PITTY",
+      "priority": 5,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "PITTY",
+          "text": "Two men on the gate. One of them is paid to look at the fence, the other is paid to look at the tents. Go between them.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "I can't just walk past armed men.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "PITTY",
+          "text": "You can. Slow steps, no light, keep the ambulance between you and the floods. If they look, freeze at the shoulder. Don't crouch. Crouching reads as guilty.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "Why do you know that?",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "PITTY",
+          "text": "Because I have done it. Three time zones from here. Start walking.",
+          "next": ""
+        }
+      ]
+    },
+    "ch01_after_entry": {
+      "id": "ch01_after_entry",
+      "speaker_default": "PITTY",
+      "priority": 4,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "There's nobody at reception. The telephones are off the hook.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "Telephones are useless. Find the archive before the gate detail seals the building.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "I need to know what happened in Ward B.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "You need the paperwork, not the ward. Paper tells you who signed. The ward only tells you who screamed.",
+          "next": ""
+        }
+      ]
+    },
+    "ch02_blackout": {
+      "id": "ch02_blackout",
+      "speaker_default": "PITTY",
+      "priority": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "I was... I'm in the drain. Why am I in the drain?",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "You were about to be found. Now you are not.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "There are two guards behind me. They were standing.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "They are sitting. Don't look at them. Keep moving.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "LENNY",
+          "text": "What did you do? I lost time. I lost, I don't know, forty seconds.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "PITTY",
+          "text": "You froze. I moved. That's all.",
+          "next": ""
+        },
+        {
+          "id": "n6",
+          "speaker": "LENNY",
+          "text": "That is not all.",
+          "next": ""
+        },
+        {
+          "id": "n7",
+          "speaker": "PITTY",
+          "text": "No. It isn't. But you have a choice to make and it isn't about me.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "PITTY",
+          "text": "You can ask me. Or you can keep walking and pretend the last minute belonged to you.",
+          "next": "",
+          "choices": [
+            {
+              "text": "Ask what happened in the blackout.",
+              "next": "a",
+              "effects": {
+                "trust": 8,
+                "balance": -4,
+                "influence": 4,
+                "flags": [
+                  "asked_about_blackout"
+                ]
+              }
+            },
+            {
+              "text": "Say nothing. Keep walking.",
+              "next": "b",
+              "effects": {
+                "balance": 6,
+                "influence": -3,
+                "trust": -4,
+                "flags": [
+                  "ignored_blackout"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "LENNY",
+          "text": "Tell me exactly what you did.",
+          "next": ""
+        },
+        {
+          "id": "a2",
+          "speaker": "PITTY",
+          "text": "Guard raised his light at your face. I put your shoulder into his chest, your elbow into his radio, and your hand over his mouth until he stopped being a problem. It took nine seconds. You were not there for them.",
+          "next": ""
+        },
+        {
+          "id": "a3",
+          "speaker": "LENNY",
+          "text": "That's assault. That's--",
+          "next": ""
+        },
+        {
+          "id": "a4",
+          "speaker": "PITTY",
+          "text": "That is a man who would have called it in. We are not in a courtroom. We are in a drain. Pick your feet up.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "PITTY",
+          "text": "Good. Don't ask. Just remember the sound of the water so you can pretend it was the storm.",
+          "next": ""
+        }
+      ]
+    },
+    "ch02_invoice": {
+      "id": "ch02_invoice",
+      "speaker_default": "PITTY",
+      "priority": 6,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "Batch 409-B. Chen signed it out. He knew it wasn't cleared.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "He signed a form. Somebody else filled the crate. Keep both names.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "You sound like you've done this before.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "I have watched a man sign a piece of paper that sent a family into a hallway. He didn't feel a thing until the report was written. The paper is where the feeling lives.",
+          "next": ""
+        }
+      ]
+    },
+    "ch03_archive_revelation": {
+      "id": "ch03_archive_revelation",
+      "speaker_default": "PITTY",
+      "priority": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "The application. I said I volunteered for the science.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "You said it in writing. That is the part that bothers you.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "I volunteered because I couldn't stand being the man outside the experiment.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "You volunteered because you were a coward with a conscience. It's a common combination. It is also why you are still alive.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "LENNY",
+          "text": "Don't do that. Don't make it sound like a strategy.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "PITTY",
+          "text": "Then say it plainly. To me. There is nobody else in this corridor.",
+          "next": "",
+          "choices": [
+            {
+              "text": "Admit it: I ran from what I did.",
+              "next": "a",
+              "effects": {
+                "balance": 12,
+                "influence": -6,
+                "trust": 6,
+                "flags": [
+                  "admitted_cowardice",
+                  "accepted_responsibility"
+                ]
+              }
+            },
+            {
+              "text": "It was a procedural decision. Nothing more.",
+              "next": "b",
+              "effects": {
+                "balance": -8,
+                "influence": 8,
+                "trust": -3,
+                "flags": [
+                  "denied_cowardice"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "PITTY",
+          "text": "Good. That cost you something. Hold onto the cost.",
+          "next": ""
+        },
+        {
+          "id": "a2",
+          "speaker": "PITTY",
+          "text": "Now go and find the protocol. When you read it, remember it was written by the same man who just admitted that.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "PITTY",
+          "text": "Fine. We'll call it a procedure. Procedures don't have widows.",
+          "next": ""
+        },
+        {
+          "id": "b2",
+          "speaker": "PITTY",
+          "text": "Go read the protocol. It won't agree with you.",
+          "next": ""
+        }
+      ]
+    },
+    "ch04_matrix_truth": {
+      "id": "ch04_matrix_truth",
+      "speaker_default": "PITTY",
+      "priority": 8,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "They cut the guilt out of you. The report says it wasn't operationally relevant.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "I know what they cut. I can feel the shape of the hole.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "You mean you remember the family?",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "No. That's the point. I know there were two of them. I know it was my decision. I cannot find the room, the light, the sound of it. I have the conclusion and none of the evidence.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "LENNY",
+          "text": "That's what they did to you.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "PITTY",
+          "text": "That's what I asked them to do. There's a difference and I'm not sure it helps.",
+          "next": ""
+        }
+      ]
+    },
+    "ch05_trust": {
+      "id": "ch05_trust",
+      "speaker_default": "PITTY",
+      "priority": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "PITTY",
+          "text": "Two guards on the gate. I can move us through them.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "Move us. You mean take over.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "PITTY",
+          "text": "I mean borrow the parts of you that are slow. It will take eleven seconds and you won't like the inside of it.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "And if I say no?",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "PITTY",
+          "text": "Then we do it your way. Slowly. With a scientist's hands. Somebody will hear something and one of us will bleed.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "PITTY",
+          "text": "Decide. They're walking.",
+          "next": "",
+          "choices": [
+            {
+              "text": "Let him take the lead.",
+              "next": "a",
+              "effects": {
+                "influence": 14,
+                "balance": -10,
+                "trust": 10,
+                "flags": [
+                  "trusted_pitty_quarantine"
+                ],
+                "decision": "trust_pitty_ch05"
+              }
+            },
+            {
+              "text": "We do it my way.",
+              "next": "b",
+              "effects": {
+                "influence": -8,
+                "balance": 12,
+                "trust": -6,
+                "flags": [
+                  "refused_pitty_quarantine"
+                ],
+                "decision": "refused_pitty_ch05"
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "PITTY",
+          "text": "Count to three. Breathe out on two. Don't fight the hands.",
+          "next": ""
+        },
+        {
+          "id": "a2",
+          "speaker": "LENNY",
+          "text": "I can't feel my fingers.",
+          "next": ""
+        },
+        {
+          "id": "a3",
+          "speaker": "PITTY",
+          "text": "That's me. You'll get them back in a minute. Keep your eyes open.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "PITTY",
+          "text": "Your way, then. Pick the dark side of the gate. If it goes wrong, do exactly what I say and hate me later.",
+          "next": ""
+        }
+      ]
+    },
+    "ch06_original_error": {
+      "id": "ch06_original_error",
+      "speaker_default": "PITTY",
+      "priority": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "It says I shortened the interval to fit a briefing. It was my signature.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "It was your signature.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "LENNY",
+          "text": "I spent a year telling myself it was the matrix. That the trial was already unstable.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "PITTY",
+          "text": "And I spent a year being the reason you could say that. You needed a ghost. I was available.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "LENNY",
+          "text": "You're not a ghost.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "PITTY",
+          "text": "No. I'm a man who made his own decision and got it wrong. You are a man who made his own decision and got it wrong. We are the same kind of animal. That's the worst thing I can tell you.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "PITTY",
+          "text": "So. What do we do with that?",
+          "next": "",
+          "choices": [
+            {
+              "text": "Accept it. Both of us.",
+              "next": "a",
+              "effects": {
+                "balance": 10,
+                "trust": 12,
+                "influence": 4,
+                "flags": [
+                  "accepted_pitty_shared_failure",
+                  "accepted_responsibility"
+                ],
+                "decision": "shared_responsibility"
+              }
+            },
+            {
+              "text": "It was still my error. I'll carry it alone.",
+              "next": "b",
+              "effects": {
+                "balance": 14,
+                "trust": -4,
+                "influence": -6,
+                "flags": [
+                  "carried_guilt_alone"
+                ],
+                "decision": "lenny_alone"
+              }
+            },
+            {
+              "text": "Then stop pretending it was ever your fault.",
+              "next": "c",
+              "effects": {
+                "influence": 10,
+                "balance": -8,
+                "trust": -6,
+                "flags": [
+                  "blamed_pitty"
+                ],
+                "decision": "blamed_pitty"
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "PITTY",
+          "text": "Then we go to the incinerator together. You talk. I watch the door.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "PITTY",
+          "text": "You can carry it. You can't carry it alone and also walk straight. Let me take the stairs.",
+          "next": ""
+        },
+        {
+          "id": "c",
+          "speaker": "PITTY",
+          "text": "Careful. You're describing me as a mistake with good posture. I might believe you.",
+          "next": ""
+        }
+      ]
+    },
+    "ch07_rizor": {
+      "id": "ch07_rizor",
+      "speaker_default": "RIZOR",
+      "priority": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "RIZOR",
+          "text": "You got further than I expected. I am not being cruel. I am adjusting my model of you.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "The incinerator is already lit. You're burning the record.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "RIZOR",
+          "text": "I am burning the parts that cannot survive a headline. The parts that show what we learned are in the cabinet behind me. I am not a man who destroys his own work out of shame.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "Three people died at St. Jude. A nurse held a door.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "RIZOR",
+          "text": "I know her name. I have written it in the closure report. I wrote it myself.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "LENNY",
+          "text": "Then put the report in the fire too.",
+          "next": ""
+        },
+        {
+          "id": "n6",
+          "speaker": "RIZOR",
+          "text": "If I do, the only story left is the one the county writes. Which will be that a psychiatric hospital poisoned its patients and a scientist ran. Is that the truth you want?",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "RIZOR",
+          "text": "You have something in your hands. Say what it is.",
+          "next": "",
+          "choices": [
+            {
+              "text": "The complete archive. Every document.",
+              "next": "a",
+              "effects": {
+                "flags": [
+                  "showed_rizor_evidence"
+                ],
+                "decision": "rizer_evidence",
+                "balance": 6
+              }
+            },
+            {
+              "text": "Your signature on 409-B.",
+              "next": "b",
+              "effects": {
+                "flags": [
+                  "threatened_rizor"
+                ],
+                "decision": "rizer_threat",
+                "influence": 6,
+                "balance": -4
+              }
+            },
+            {
+              "text": "Nothing. I'm here to stop the burn.",
+              "next": "c",
+              "effects": {
+                "flags": [
+                  "refused_rizor_deal"
+                ],
+                "decision": "rizer_refused",
+                "balance": 8,
+                "trust": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "RIZOR",
+          "text": "Then you have more than I do. That is not a compliment. It is a problem of custody.",
+          "next": ""
+        },
+        {
+          "id": "a2",
+          "speaker": "RIZOR",
+          "text": "Give it to the county and everything I feared happens. Give it to me and I will make it disappear properly. There is no third box, Kessler. There never is.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "RIZOR",
+          "text": "Yes. It is. And it is a signature on a supply form, not an order to poison a ward. You know the difference. You have spent a year pretending you don't.",
+          "next": ""
+        },
+        {
+          "id": "c",
+          "speaker": "RIZOR",
+          "text": "Then we are both standing in a burning building with our hands out. Fine. I can respect that more than a deal.",
+          "next": ""
+        }
+      ]
+    },
+    "ch07_chen": {
+      "id": "ch07_chen",
+      "speaker_default": "CHEN",
+      "priority": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "CHEN",
+          "text": "I wondered which door you'd come through. The north one. Of course.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "You signed the invoice.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "CHEN",
+          "text": "I signed the invoice. I also kept you a person for eleven days longer than the schedule allowed.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "Why?",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "CHEN",
+          "text": "Because you asked me what day it was and you meant it. The subject before you stopped asking questions on day nine.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "CHEN",
+          "text": "There is a tape. The donor verification. Rizor thinks it was destroyed with the rest. I will give you the recorder if you give me your word that the record leaves this building.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "CHEN",
+          "text": "Your word. Not a signature. Signatures are how we got here.",
+          "next": "",
+          "choices": [
+            {
+              "text": "You have my word. The record leaves.",
+              "next": "a",
+              "effects": {
+                "trust": 8,
+                "balance": 6,
+                "flags": [
+                  "chen_trust_given",
+                  "has_donor_tape"
+                ],
+                "decision": "chen_deal"
+              }
+            },
+            {
+              "text": "I can't promise where it goes.",
+              "next": "b",
+              "effects": {
+                "trust": -4,
+                "balance": 4,
+                "flags": [
+                  "chen_truth_refused"
+                ],
+                "decision": "chen_refused"
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "CHEN",
+          "text": "Then take it. And Kessler - the tape has my voice on it. I was in the room for the interview. I am not asking you to cut that out. I am telling you it's there.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "CHEN",
+          "text": "At least you didn't lie. Take the recorder anyway. Let someone who isn't me decide what it's worth.",
+          "next": ""
+        }
+      ]
+    },
+    "ch08_pitty_last": {
+      "id": "ch08_pitty_last",
+      "speaker_default": "PITTY",
+      "priority": 14,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "PITTY",
+          "text": "The archive is going into the fire in nine minutes. The county is outside. Rizor is inside. And you are standing in a corridor deciding who you are.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "LENNY",
+          "text": "I'm deciding what to do.",
+          "next": ""
+        },
+        {
+          "id": "n2",
+          "speaker": "PITTY",
+          "text": "No. That's the lie you tell when you're tired. The doing is easy. The who is the hard part.",
+          "next": ""
+        },
+        {
+          "id": "n3",
+          "speaker": "LENNY",
+          "text": "You told me I don't get to be one person again.",
+          "next": ""
+        },
+        {
+          "id": "n4",
+          "speaker": "PITTY",
+          "text": "I was being hopeful. One person is a small thing to be. Two people who can't tell where they end is worse. There is a third option and it is not comfortable.",
+          "next": ""
+        },
+        {
+          "id": "n5",
+          "speaker": "LENNY",
+          "text": "What is it?",
+          "next": ""
+        },
+        {
+          "id": "n6",
+          "speaker": "PITTY",
+          "text": "You keep deciding. I keep checking the exits. We stop pretending that's the same as being whole. We stop pretending it isn't.",
+          "next": ""
+        }
+      ]
+    },
+    "ch08_final_choice": {
+      "id": "ch08_final_choice",
+      "speaker_default": "LENNY",
+      "priority": 20,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "LENNY",
+          "text": "The incinerator is open. The boxes are stacked by the hopper. Rizor is watching me from the door.",
+          "next": ""
+        },
+        {
+          "id": "n1",
+          "speaker": "PITTY",
+          "text": "Whatever you choose, choose it in your own voice. I'll be here.",
+          "next": ""
+        },
+        {
+          "id": "choice",
+          "speaker": "LENNY",
+          "text": "The lever is cold. The record is heavier than it looks.",
+          "next": "",
+          "choices": [
+            {
+              "text": "Save the record. Keep my name on it.",
+              "next": "a",
+              "effects": {
+                "decision": "final_choice_lenny",
+                "balance": 10,
+                "influence": -6,
+                "flags": [
+                  "final_kept_self"
+                ]
+              }
+            },
+            {
+              "text": "Let him decide. He's better at this.",
+              "next": "b",
+              "effects": {
+                "decision": "final_choice_pitty",
+                "influence": 16,
+                "balance": -12,
+                "flags": [
+                  "final_gave_control"
+                ]
+              }
+            },
+            {
+              "text": "We decide together. Both names on the record.",
+              "next": "c",
+              "effects": {
+                "decision": "final_choice_mercer",
+                "trust": 12,
+                "balance": 4,
+                "influence": 4,
+                "flags": [
+                  "final_compromise"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "speaker": "LENNY",
+          "text": "I pull the lever. The record survives. My hand is the only one on it.",
+          "next": ""
+        },
+        {
+          "id": "b",
+          "speaker": "PITTY",
+          "text": "Step back. I'll do the rest.",
+          "next": ""
+        },
+        {
+          "id": "c",
+          "speaker": "LENNY",
+          "text": "You take the north stack. I take the rest. We carry it out together and we both sign for it.",
+          "next": ""
+        }
+      ]
+    }
+  }
+}

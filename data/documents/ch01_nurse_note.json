@@ -1,0 +1,16 @@
+{
+  "id": "ch01_nurse_note",
+  "title": "Nurse's Pocket Note",
+  "chapter": 1,
+  "type": "note",
+  "author": "A. Reyes",
+  "date": "22 OCT 2006",
+  "location": "Ward B nurse station",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_409b_reaction"
+  ],
+  "pitty_tag": "nurse_note",
+  "summary": "A nurse's private account of what Batch 409-B did to the ward.",
+  "text": "I am writing this on the back of a dispensing slip because the log book has\nbeen taken. Dr. Chen came through at 19:20 and asked for the 409-B cartons.\nI told him we already used them. He looked at the empty shelf for a long time\nand then said, \"Then we document a delivery error, not a reaction.\"\n\nIt is not a delivery error. The people in Ward B are not violent. They are\nterrified of something none of us can see, and they cannot stop describing it.\nMr. Alderman says the ceiling is full of water and that the water is counting.\nHe is wrong about the water. He is not lying.\n\nThe man in Tent 3 has no chart. He has a hospital shirt, no shoes, and a\nscar behind his left ear that is too neat for this building. He asked me\nwhat day it was. When I told him, he said, \"That's not possible.\"\n\nIf I am transferred before morning, please give this to someone who will\nactually read it."
+}

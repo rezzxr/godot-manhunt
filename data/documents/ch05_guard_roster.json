@@ -1,0 +1,16 @@
+{
+  "id": "ch05_guard_roster",
+  "title": "Detail Roster - Gaps",
+  "chapter": 5,
+  "type": "roster",
+  "author": "Vantage Security",
+  "date": "24 OCT 2006",
+  "location": "City checkpoint",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_roster"
+  ],
+  "pitty_tag": "roster",
+  "summary": "Shift roster showing the blockade is thinner than it looks.",
+  "text": "DETAIL ROSTER - 24 OCT\n\nPost A (asylum gate) ...... 3 on, 1 sick, 1 no-show\nPost B (Foundry St) ....... 3 on, 1 reassigned to archive escort\nPost C (Canal road) ....... 2 on, both new hires, one without site induction\nPost D (rail spur) ........ 1 on, senior, requesting relief since 22:00\nRoving .................... 2, both on archive escort until 05:00\n\nTotal effective strength: 9 for a four-block perimeter.\n\nNote from site lead: The archive escort is paid at triple rate. Nobody asked\nwhat is being escorted. Two men have already said they will not go back into\nthe annex after dark, and I am not going to write down why.\n\nThe client keeps saying the perimeter is a formality. Nine men for four\nblocks, with one light on Foundry Street. It is not a formality. It is a\nsuggestion."
+}

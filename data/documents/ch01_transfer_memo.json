@@ -1,0 +1,16 @@
+{
+  "id": "ch01_transfer_memo",
+  "title": "Signage Instruction - TRANSFER",
+  "chapter": 1,
+  "type": "memo",
+  "author": "Office of the Administrator",
+  "date": "19 OCT 2006",
+  "location": "Main lobby",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_transfer_cover"
+  ],
+  "pitty_tag": "transfer_memo",
+  "summary": "The asylum was rebranded as a Health Department transfer point in three days.",
+  "text": "MEMORANDUM - INTERNAL DISTRIBUTION ONLY\n\nEffective 20 October, St. Jude Asylum will operate under the public designation:\n\n    TRANSFER - MERCER DEPT. OF HEALTH\n\nAll exterior signage referencing St. Jude Asylum, Psychiatric Division, is to\nbe covered, not removed. The cover panels are stored in the maintenance bay\nbehind the boiler room. Do not paint over the old lettering; we may need it.\n\nStaff are instructed to describe the facility as a temporary overflow site.\nPatient census figures are to be reported to the Department at one third of\nactual occupancy. Do not discuss the research wing. Do not confirm the\nexistence of sublevel B2 to any visiting official.\n\nThe contractor detail at the gate reports to Mr. Voss, not to county police.\nIf county police arrive, call the office first. Not the other way round."
+}

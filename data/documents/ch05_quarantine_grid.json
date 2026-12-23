@@ -1,0 +1,16 @@
+{
+  "id": "ch05_quarantine_grid",
+  "title": "Blockade Map - Notes",
+  "chapter": 5,
+  "type": "map",
+  "author": "Vantage Security",
+  "date": "23 OCT 2006",
+  "location": "City checkpoint",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_blockade_gaps"
+  ],
+  "pitty_tag": "blockade",
+  "summary": "Security notes identifying the drain route through the blockade.",
+  "text": "QUARANTINE GRID - SECTOR 4\n\nCheckpoints: A (asylum gate), B (Foundry St), C (Canal access road),\nD (service rail spur).\n\nManpower: 14 contracted, 3 per checkpoint, 2 roving. County police are not\ninside the perimeter. They have been given a phone number that rings in an\nempty office after 18:00.\n\nGaps:\n - The storm drain under Canal access road is 900 mm at the mouth and drops to\n   600 mm at the second chamber. We cannot block it without heavy equipment.\n   Nobody on this contract is going into it. Signs posted instead.\n - The rail spur gate has a chain and no lock. It has had a chain and no lock\n   since 1998.\n - The Foundry St checkpoint is covered by one light. The light is ours. It\n   flickers when the asylum generator loads up. When it flickers, the post\n   is blind for about four seconds.\n\nIf the subject is moving on foot, he will use the drain or the spur. He is a\nscientist, not a rat, so probably the spur. Put the senior man on the spur."
+}

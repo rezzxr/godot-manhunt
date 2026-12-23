@@ -1,44 +1,73 @@
-# Contributor notes — St. Jude Asylum
+# Contributor notes — Mercer Syndrome
 
-This is a self-contained Godot 4.7.2 Forward Plus project. The level generator is modular ASCII, not
-CSG and not a compiler-generated room graph. Keep gameplay logic separate from the environment build.
+Self-contained Godot 4.7.2 Forward+ project, GDScript only, Windows x64 target. Architecture, props,
+materials, characters and audio are generated from code; level **layout** is authored as ASCII maps in
+Python tools and consumed through generated JSON. There is no CSG, no imported art and no sample audio.
 
-## Level layout and coordinates
+## Authoring pipeline
 
-- `scripts/build_asylum_level.gd` owns `FLOOR_1_MAP` and `FLOOR_2_MAP`.
-- Each map is 12 rows × 16 columns; each cell is exactly 2.5 × 2.5 m. The building footprint is
-  approximately 40 × 30 m. Floors are 3.6 m apart.
-- The map origin and cell-centre conversion are in `_cell_center()`. All furniture placement comes
-  from the symbol's cell centre; avoid freehand world-space placement in the map dispatch.
-- The `L` cells are a matching two-cell stair run. Twenty 0.18 m risers cover a 5 m run. Floor 2
-  intentionally omits floor tiles in those cells; ceilings remain closed at both storeys.
-- `W` modules make exterior wall panels, sills, grilles and collision. The upper-end broken window is
-  the sole exterior opening; the outdoor apron is enclosed by a six-metre brick fence.
-- Valid symbols: `# W . D P T R B S M K L C X`. `_validate_maps()` asserts map dimensions,
-  perimeter closure and stair alignment.
+- `tools/scene_generator/build_level_blueprints.py` owns the 11 ASCII maps and all runtime wiring
+  (guards, routes, documents, items, switches, triggers, checkpoints, gates, exits).
+  Run it, never hand-edit `data/chapters/level_blueprints.json`.
+- `tools/asset_generator/build_story_data.py` owns the 33 documents and the index.
+- `tools/asset_generator/build_dialogue_data.py` owns `dialogues.json`, `pitty_lines.json`,
+  `chapters.json` and `endings.json`. Dialogue graphs and Pitty tags are validated by the generator.
+- Level scenes are thin: root `Node3D` + a script extending `BlueprintLevel` that returns a `LEVEL_ID`.
+  Put level-specific logic in `on_blueprint_trigger`, `on_blueprint_switch`, `on_blueprint_document`,
+  `on_dialogue_finished`, not in the data.
+- Cells are 2.5 × 2.5 m, storeys 3.6 m, ceiling fixtures at `floor_y + 3.55`. World conversion is
+  `LevelBuilder.cell_center` / `LevelBase.world_point`; never freehand a cell position.
+
+## Map grammar
+
+Symbols: `# W . , D T R B S M K C A G H X V L P O E I N ~ =` (`KNOWN_SYMBOLS` in `level_builder.gd`).
+`#` and `W` are solid; `T R B S M K C A G H X I E V N` are blocking props and **cannot** host a
+document, item, guard, trigger or spawn. `P` (exactly one per map), `L`, `O`, `E`, `~`, `=` and `D`
+are walkable. The blueprint generator's BFS and `tools/project_validator` both reject walled-off
+content.
 
 ## Geometry and materials
 
-- Never add `CSGCombiner3D` or boolean subtraction. Generate geometry from `BoxMesh`, `QuadMesh` or
-  the reusable procedural props in `prop_factory.gd`.
-- `#` wall panels are 2.5 × 3.6 × 0.4 m and collidable. Floor, wall, window and stair collision
-  must agree with the visual geometry. Keep upper `L` cells clear for the stair opening.
-- Use `Mesh.PRIMITIVE_TRIANGLES` for custom `SurfaceTool` meshes. Orient pipe/cylinder details using
-  the two-argument `Basis.looking_at(direction.normalized(), Vector3.UP)` form (guard near-vertical
-  directions).
-- Walls, plaster, concrete and floor materials must use triplanar mapping and roughness 0.88. Keep
-  architecture light enough to read under the scene's ambient energy 0.90 and exposure 1.25.
-- Ceiling fixtures mount at `floor_y + 3.55`. Props use their support surface as the root origin;
-  tabletop CRTs start at the exact counter/desk top height.
-- Graffiti quads belong on `#` faces directed toward adjacent walkable cells, around `floor_y + 1.6`.
-- The player controller contains no audio or procedural footstep synthesis.
+- Never add `CSGCombiner3D` or boolean subtraction. Build from `BoxMesh`, capsules, cylinders and the
+  procedural props in `scripts/world/prop_factory.gd`.
+- Use `Mesh.PRIMITIVE_TRIANGLES` for custom `SurfaceTool` meshes. Orient pipes/cylinders with the
+  two-argument `Basis.looking_at(direction.normalized(), Vector3.UP)`.
+- Materials come from `material_library.gd` and must stay triplanar (`uv1_triplanar = true`) and matte
+  (roughness ≈ 0.88 for architecture). Cache materials; do not instantiate per mesh.
+- `Props.box_piece(...)` returns a `MeshInstance3D`, not a body. Add collision explicitly when needed
+  (`LevelBase.add_prop_box`).
+- Graffiti quads face adjacent walkable cells around `floor_y + 1.6`; do not place them inside walls.
 
-## Godot syntax and verification
+## Runtime rules
 
-- In `.tscn`, write visibility bounds as `AABB(x, y, z, sx, sy, sz)` (six scalar values).
-- In `.gd`, write them as `AABB(Vector3(...), Vector3(...))`.
-- Use typed GDScript variables, `absf()` / `absi()`, and proper tab indentation. Do not assign `_`.
-- Run `python3 tools/self_check.py` and `gdformat --check scripts/*.gd` before handing off.
-- When available, run `godot --headless --editor --path . --quit` and
-  `godot --headless --path . --quit-after 2`; static checks cannot replace a Godot parse and runtime
-  smoke test.
+- Autoloads are the only cross-cutting API surface. Do not add a `class_name` to an autoload script
+  (name collision). `SceneRouter`, `ChapterDirector`, `SaveManager`, `EndingManager`,
+  `ObjectiveTracker`, `StealthDirector` and `GameHUD` are plain `extends Node`/`CanvasLayer` scripts.
+- Signals live on `EventBus` except database-local signals (`DocumentDB.document_opened`,
+  `DialogueRunner.line_shown`, etc.). Check before connecting.
+- UI pauses the tree through `GameHUD` pause reasons. Panels must set `PROCESS_MODE_ALWAYS`, emit a
+  `closed` signal and never mutate `get_tree().paused` directly.
+- Every modal overlay must release mouse capture on close via the HUD; gameplay input is unhandled
+  and checks `DialogueRunner.is_active()`.
+- Use typed GDScript (tabs, `absf`/`absi`, `is_equal_approx`). GDScript has no `_ = expr`; use
+  `_name` parameters or `pass`.
+- `AudioDirector.play_3d` ignores stream ids absent from `ProceduralAudio.KNOWN_STREAMS`; add the id
+  and its `_build()` branch together.
+- Pitty tags must exist in `data/dialogue/pitty_lines.json`; never invent ad-hoc context strings.
+- Blueprint guards use `CharacterProfiles` ids (`lenny, guard, guard_senior, rizor, chen, patient,
+  orderly`); document ids must match filenames in `data/documents/`.
+
+## Verification
+
+```bash
+python3 tools/self_check.py
+python3 tools/project_validator/validate_project.py
+gdformat --check scripts tests
+gdlint scripts
+godot --headless --path . --script tests/test_runner.gd
+godot --headless --path . res://tests/smoke/level_smoke.tscn
+```
+
+Static checks cannot replace an engine parse/run. When Godot is available also run
+`godot --headless --editor --path . --quit` and a two-second scene boot. Do not claim runtime testing
+that was not performed.

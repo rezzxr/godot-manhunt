@@ -1,0 +1,463 @@
+{
+  "lines": [
+    {
+      "id": "first_document_01",
+      "tag": "first_document",
+      "text": "Paper is the only honest thing in this building. Everyone lies out loud. Nobody likes to lie in ink.",
+      "once": true,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "first_document_02",
+      "tag": "first_document",
+      "text": "Read it twice. The second time you'll notice what the author was afraid of.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "nurse_note_01",
+      "tag": "nurse_note",
+      "text": "She stayed. Remember that. When this is over, someone will try to make it a story about a drug. It is a story about a woman who stayed.",
+      "once": true,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "lenny_file_01",
+      "tag": "lenny_file",
+      "text": "No chart. No name. That's not an accident, that's filing. Somebody decided you were a temporary object.",
+      "once": true,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "transfer_memo_01",
+      "tag": "transfer_memo",
+      "text": "They covered the sign instead of taking it down. That's how you know it's a lie with a budget.",
+      "once": true,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "gate_log_01",
+      "tag": "gate_log",
+      "text": "Voss was on the gate. He's still on the gate. He's the only one on this site who has been honest all night.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 2,
+      "weight": 1
+    },
+    {
+      "id": "work_order_01",
+      "tag": "work_order",
+      "text": "Water in the trench. Hold that thought. Buildings kill more people than men do.",
+      "once": true,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "invoice_clue_01",
+      "tag": "invoice_clue",
+      "text": "There it is. A signature. Not an order, not a manifesto. A signature on a transfer form. That's how most of it happens.",
+      "once": true,
+      "min_chapter": 2,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "rizor_order_01",
+      "tag": "rizor_order",
+      "text": "He wrote rules of engagement for a hospital. Count them. Five rules and not one of them mentions a patient.",
+      "once": true,
+      "min_chapter": 2,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "pitty_identity_01",
+      "tag": "pitty_identity",
+      "text": "That's a strange feeling. Reading your own file from the outside.",
+      "once": true,
+      "min_chapter": 2,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "protocol_01",
+      "tag": "protocol",
+      "text": "This is the part where you want to say it was all a mistake. Read the third stage again. They knew.",
+      "once": true,
+      "min_chapter": 3,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "lenny_application_01",
+      "tag": "lenny_application",
+      "text": "You answered question fourteen with a lie and question fifteen with the truth. I can work with that.",
+      "once": true,
+      "min_chapter": 3,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "chen_memo_01",
+      "tag": "chen_memo",
+      "text": "Chen kept you human against the schedule. Remember that when he's standing between you and the door.",
+      "once": true,
+      "min_chapter": 3,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "rizor_plan_01",
+      "tag": "rizor_plan",
+      "text": "He's not trying to erase you. He's trying to erase the part of the record that makes the rest of it meaningless.",
+      "once": true,
+      "min_chapter": 3,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "pitty_history_01",
+      "tag": "pitty_history",
+      "text": "They cut my guilt out and called it irrelevant. Then they gave me to a man who has nothing but guilt. Someone in that office had a sense of humour.",
+      "once": true,
+      "min_chapter": 4,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "trial_0412_01",
+      "tag": "trial_0412",
+      "text": "Eight minutes. You changed a number and a man stopped being a person. Don't tell me it was the matrix.",
+      "once": true,
+      "min_chapter": 4,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "lenny_letter_01",
+      "tag": "lenny_letter",
+      "text": "An unsent letter is a confession that couldn't find a stamp. I've got one of those too.",
+      "once": true,
+      "min_chapter": 4,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "matrix_map_01",
+      "tag": "matrix_map",
+      "text": "Point zero two. That's all the past I got. And you keep asking me to remember a family.",
+      "once": true,
+      "min_chapter": 4,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "purge_order_01",
+      "tag": "purge_order",
+      "text": "He's going to burn it. We should be moving, not reading.",
+      "once": true,
+      "min_chapter": 5,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "blockade_01",
+      "tag": "blockade",
+      "text": "Nine men and one bad light. Walk through the dark part. It's always the dark part.",
+      "once": true,
+      "min_chapter": 5,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "roster_01",
+      "tag": "roster",
+      "text": "Triple rate for the archive escort. Nobody asked what they were carrying. That is what money is for.",
+      "once": true,
+      "min_chapter": 5,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "original_error_01",
+      "tag": "original_error",
+      "text": "There it is. In your handwriting. I told you the paper is where the feeling lives.",
+      "once": true,
+      "min_chapter": 6,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "pitty_failure_01",
+      "tag": "pitty_failure",
+      "text": "Two people. A lamp. My decision. They didn't put that in the donation. They put the silence in, and the silence is what you're hearing.",
+      "once": true,
+      "min_chapter": 6,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "blurring_01",
+      "tag": "blurring",
+      "text": "You answered in my cadence for nine seconds. I was not steering. I was just the nearest voice.",
+      "once": true,
+      "min_chapter": 6,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "rizor_motive_01",
+      "tag": "rizor_motive",
+      "text": "He thinks he's protecting the meaning. He's protecting the paperwork that proves he was right once.",
+      "once": true,
+      "min_chapter": 7,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "incinerator_01",
+      "tag": "incinerator",
+      "text": "North hopper is the only open one. Gas line is on the east wall. Don't touch the emergency stop.",
+      "once": true,
+      "min_chapter": 7,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "chen_confession_01",
+      "tag": "chen_confession",
+      "text": "He wants the record complete. So do I, and I'm not a good man. Figure out what that means for you.",
+      "once": true,
+      "min_chapter": 7,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "final_report_01",
+      "tag": "final_report",
+      "text": "They named a syndrome after a city instead of a man. That is how you get out from under it.",
+      "once": true,
+      "min_chapter": 8,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "lenny_reflection_01",
+      "tag": "lenny_reflection",
+      "text": "You wrote 'things I don't know' and then you wrote that the record stays. That is the most honest page in this archive.",
+      "once": true,
+      "min_chapter": 8,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "pitty_last_01",
+      "tag": "pitty_last",
+      "text": "That's me. Word for word. I don't like how it looks written down.",
+      "once": true,
+      "min_chapter": 8,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "spotted_01",
+      "tag": "spotted",
+      "text": "He saw you. Don't run in a straight line. Break the sightline and go dark.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 4
+    },
+    {
+      "id": "spotted_02",
+      "tag": "spotted",
+      "text": "Hunting: when somebody raises a light at your face, move, don't freeze.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "lost_01",
+      "tag": "lost",
+      "text": "He lost you. He'll sweep the rooms. Get behind the sweep, not in front of it.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "lost_02",
+      "tag": "lost",
+      "text": "Three minutes. Stay low. Your breathing is louder than his radio.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "takedown_01",
+      "tag": "takedown",
+      "text": "Clean. Don't look at him. Look at the door.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "takedown_02",
+      "tag": "takedown",
+      "text": "He's down, not dead. He'll wake up angry. Move.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "hiding_01",
+      "tag": "hiding",
+      "text": "Breathe slow. If he opens this door, I go first.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "low_stamina_01",
+      "tag": "low_stamina",
+      "text": "Stop. Hands on knees. Ten seconds is better than a heart attack.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "low_stamina_02",
+      "tag": "low_stamina",
+      "text": "You're shaking. That's not fear any more, that's glucose. Sit down before you fall down.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "dark_01",
+      "tag": "dark",
+      "text": "Dark is fine. Dark is better than fine.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "noise_01",
+      "tag": "noise",
+      "text": "What was that? ...Nothing. Keep moving, but keep your feet softer.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "door_locked_01",
+      "tag": "door_locked",
+      "text": "It's locked. There's a panel. Panels always have a room behind them.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "breaker_01",
+      "tag": "breaker",
+      "text": "Good. Their lights are my lights now.",
+      "once": false,
+      "min_chapter": 2,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "objective_complete_01",
+      "tag": "objective_complete",
+      "text": "One thing at a time. We are still inside.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "detection_high_01",
+      "tag": "detection_high",
+      "text": "He's close. Put a wall between you and the light. Now.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    },
+    {
+      "id": "chapter_start_01",
+      "tag": "chapter_start",
+      "text": "New room, same rules. Count the exits.",
+      "once": false,
+      "min_chapter": 2,
+      "max_chapter": 8,
+      "weight": 2
+    },
+    {
+      "id": "found_item_01",
+      "tag": "found_item",
+      "text": "Take it. A tool is a promise you make to yourself.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "blackout_control_01",
+      "tag": "blackout_control",
+      "text": "Don't ask. Move.",
+      "once": false,
+      "min_chapter": 2,
+      "max_chapter": 2,
+      "weight": 3
+    },
+    {
+      "id": "patient_01",
+      "tag": "patient",
+      "text": "That one in the corridor isn't dangerous. He's just lost. Keep your light out of his eyes.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 3,
+      "weight": 2
+    },
+    {
+      "id": "storm_01",
+      "tag": "storm",
+      "text": "The storm is not on their side. The storm is just weather.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 1
+    },
+    {
+      "id": "death_01",
+      "tag": "death",
+      "text": "No. Get up. This is not how a person ends. Get up.",
+      "once": false,
+      "min_chapter": 1,
+      "max_chapter": 8,
+      "weight": 3
+    }
+  ]
+}

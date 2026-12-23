@@ -1,0 +1,95 @@
+{
+  "chapters": [
+    {
+      "number": 1,
+      "title": "SORTING POINT",
+      "subtitle": "St. Jude Asylum",
+      "date": "22 OCT 2006",
+      "opening_dialogue": "ch01_wakeup",
+      "summary": "Lenny wakes in an overflow tent during a storm. The asylum is in crisis, the gates are held by private security, and a voice he cannot place starts telling him where to put his feet.",
+      "levels": [
+        "ch01_yard",
+        "ch01_intake",
+        "ch01_escape"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "DRAINS AND INDUSTRIAL DISTRICT",
+      "subtitle": "Mercer City / Sector 4",
+      "date": "23 OCT 2006",
+      "opening_dialogue": "ch01_gate",
+      "summary": "The perimeter is sealed under a quarantine order. To leave Sector 4, Lenny has to cross the freight yard, the storm drain, and a security post that is thinner than it pretends.",
+      "levels": [
+        "ch02_industrial",
+        "ch02_dispatch"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "THE OST ARCUES ARCHIVE",
+      "subtitle": "Ost Arcues / East Wing",
+      "date": "24 OCT 2006",
+      "opening_dialogue": "ch03_archive_revelation",
+      "summary": "The archive holds the original ViJuda protocol. It also holds Lenny's own application, and the reason he wanted to be inside the experiment instead of explaining it.",
+      "levels": [
+        "ch03_arcues"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "PROJECT VIJUDA",
+      "subtitle": "Ost Arcues / Sealed Stack",
+      "date": "24 OCT 2006",
+      "opening_dialogue": "ch04_matrix_truth",
+      "summary": "Behind the sealed door is the donor material, the trial logs and the shape of the thing Lenny is carrying.",
+      "levels": [
+        "ch04_vijuda"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "THE QUARANTINE",
+      "subtitle": "Mercer City / Perimeter",
+      "date": "25 OCT 2006",
+      "opening_dialogue": "ch05_trust",
+      "summary": "Rizor is going to destroy the archive before the review can reach it. The blockade is tightening, and Pitty wants the body.",
+      "levels": [
+        "ch05_quarantine"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "THE ORIGINAL ERROR",
+      "subtitle": "Ost Arcues / Trial Ward",
+      "date": "25 OCT 2006",
+      "opening_dialogue": "ch06_original_error",
+      "summary": "The trial ward is still powered. The observation room still has Lenny's handwriting on the schedule board. Pitty's own failure is filed three boxes away.",
+      "levels": [
+        "ch06_trial_ward"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "RIZOR'S DECISION",
+      "subtitle": "Ost Arcues / Curator's Office",
+      "date": "26 OCT 2006",
+      "opening_dialogue": "ch07_rizor",
+      "summary": "The incinerator is lit. Rizor is inside with the closure report, and Chen is waiting with a tape recorder and a request that cannot be signed.",
+      "levels": [
+        "ch07_rizor"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "MERCER SYNDROME",
+      "subtitle": "Ost Arcues / Annex B",
+      "date": "26 OCT 2006",
+      "opening_dialogue": "ch08_pitty_last",
+      "summary": "One corridor, one incinerator, one decision that is not a button. The record survives or it does not. Lenny decides who is holding the lever.",
+      "levels": [
+        "ch08_mercer"
+      ]
+    }
+  ]
+}
