@@ -1,0 +1,17 @@
+{
+  "id": "ch04_trial_0412",
+  "title": "Trial 0412 - Incident Record",
+  "chapter": 4,
+  "type": "record",
+  "author": "Calibration team / L. Kessler (sig.)",
+  "date": "11 FEB 2006",
+  "location": "ViJuda lab archive",
+  "evidence_weight": 2,
+  "flags": [
+    "knows_original_error",
+    "knows_trial_0412"
+  ],
+  "pitty_tag": "trial_0412",
+  "summary": "The early trial failure that Lenny has spent a year explaining away.",
+  "text": "TRIAL 0412 - TERMINATION RECORD\n\n09:10  Integration initiated. Host stable. Matrix load 40%.\n09:44  Host reports \"he is not in the room with me, he is in the walls\".\n10:02  Load 65%. Host's pulse 148. Stabiliser administered per schedule.\n10:06  Host's own autobiographical recall drops out for 40 seconds. He answers\n       three questions in the donor's cadence and does not remember answering.\n10:19  Termination ordered. Load reduced. Host regains orientation at 10:31.\n10:35  Host asks why the procedure was stopped. He is told it was a success.\n\nCalibration note by L. Kessler: The stabiliser interval was shortened from\ntwelve minutes to eight to fit the observation window. I signed the schedule.\nThe schedule was the failure. The matrix was doing what a matrix does.\n\nCurator's comment added later: Trial 0412 is recorded as a procedural success\nwith an unplanned interruption. The host was not informed of this correction."
+}

@@ -1,0 +1,184 @@
+{
+  "items": [
+    {
+      "id": "flashlight",
+      "display_name": "Security Flashlight",
+      "category": "tool",
+      "description": "Rubberised 2-D cell flashlight. The lens is scratched but it still throws a hard beam.",
+      "stackable": false,
+      "shape": "cylinder",
+      "color": "4a4f52",
+      "usable": true
+    },
+    {
+      "id": "battery",
+      "display_name": "Spare D-Cell Battery",
+      "category": "consumable",
+      "description": "Heavy, cold and probably older than the building. Restores flashlight charge.",
+      "stackable": true,
+      "shape": "cylinder",
+      "color": "2c3b34",
+      "usable": true
+    },
+    {
+      "id": "bandage",
+      "display_name": "Field Dressing",
+      "category": "consumable",
+      "description": "Sterile gauze from a triage crate. Stops the shaking for a moment.",
+      "stackable": true,
+      "shape": "box",
+      "color": "c9c2ac",
+      "usable": true
+    },
+    {
+      "id": "painkiller",
+      "display_name": "Analgesic Strip",
+      "category": "consumable",
+      "description": "Hospital-issue painkillers. They blur the edges of the panic without removing it.",
+      "stackable": true,
+      "shape": "box",
+      "color": "d8d4c6",
+      "usable": true
+    },
+    {
+      "id": "archive_key",
+      "display_name": "Archive Key",
+      "category": "key",
+      "description": "Brass key on a plastic tag: ARCHIVE / SUBLEVEL. The tag has been chewed.",
+      "stackable": false,
+      "shape": "key",
+      "color": "b08d4a",
+      "usable": false
+    },
+    {
+      "id": "security_keycard",
+      "display_name": "Security Keycard",
+      "category": "key",
+      "description": "Mercer Dept. of Health contractor card. The photograph is somebody who no longer works here.",
+      "stackable": false,
+      "shape": "key",
+      "color": "8698a0",
+      "usable": false
+    },
+    {
+      "id": "maintenance_key",
+      "display_name": "Maintenance Key",
+      "category": "key",
+      "description": "Steel key stamped B2-GEN. It opens the basement service doors.",
+      "stackable": false,
+      "shape": "key",
+      "color": "707a7d",
+      "usable": false
+    },
+    {
+      "id": "bolt_cutters",
+      "display_name": "Bolt Cutters",
+      "category": "tool",
+      "description": "Long-handled cutters from the service yard. Heavy enough to slow you down.",
+      "stackable": false,
+      "shape": "box",
+      "color": "8f3c2c",
+      "usable": false
+    },
+    {
+      "id": "crowbar",
+      "display_name": "Pry Bar",
+      "category": "tool",
+      "description": "Pitted steel pry bar. Opens jammed doors and makes an ugly amount of noise doing it.",
+      "stackable": false,
+      "shape": "box",
+      "color": "6a5a4c",
+      "usable": false
+    },
+    {
+      "id": "elevator_fuse",
+      "display_name": "Ceramic Elevator Fuse",
+      "category": "quest",
+      "description": "Fifteen-amp cartridge fuse, still in its cardboard sleeve. The lift needs it.",
+      "stackable": false,
+      "shape": "cylinder",
+      "color": "d2c7a8",
+      "usable": false
+    },
+    {
+      "id": "tape_recorder",
+      "display_name": "Microcassette Recorder",
+      "category": "quest",
+      "description": "Silver dictaphone with a hand-written label: VJ-04 / DR CHEN. The battery door is taped shut.",
+      "stackable": false,
+      "shape": "box",
+      "color": "9a9d9b",
+      "usable": false
+    },
+    {
+      "id": "security_radio",
+      "display_name": "Security Radio",
+      "category": "quest",
+      "description": "Motorola handset set to the quarantine channel. Static, then voices, then static.",
+      "stackable": false,
+      "shape": "box",
+      "color": "2f3536",
+      "usable": false
+    },
+    {
+      "id": "gas_mask",
+      "display_name": "Half-Face Respirator",
+      "category": "tool",
+      "description": "Rubber half-mask with a cracked filter housing. Smells like the inside of a toolbox.",
+      "stackable": false,
+      "shape": "box",
+      "color": "3f4542",
+      "usable": false
+    },
+    {
+      "id": "vi_sample",
+      "display_name": "ViJuda Sample Case",
+      "category": "evidence",
+      "description": "Cold-chain case, seal intact. The label reads VJ-NEURO-MATRIX / LOT 12. Proof of the project.",
+      "stackable": false,
+      "shape": "box",
+      "color": "b9c3c0",
+      "usable": false
+    },
+    {
+      "id": "batch_invoice",
+      "display_name": "Batch #409-B Invoice",
+      "category": "evidence",
+      "description": "Transfer invoice signed by Dr. Chen. Beta-batch 409-B was never cleared for ward use.",
+      "stackable": false,
+      "shape": "paper",
+      "color": "d8cfb4",
+      "usable": false
+    },
+    {
+      "id": "patient_file",
+      "display_name": "Sealed Patient File",
+      "category": "evidence",
+      "description": "Manila envelope, red thread, one name. Opening it changes what the word subject means.",
+      "stackable": false,
+      "shape": "paper",
+      "color": "c4ab7e",
+      "usable": false
+    },
+    {
+      "id": "server_drive",
+      "display_name": "Archive Drive",
+      "category": "evidence",
+      "description": "IDE hard drive pulled from the ViJuda archive server. Heavy, warm, still spinning down.",
+      "stackable": false,
+      "shape": "box",
+      "color": "555b5e",
+      "usable": false
+    },
+    {
+      "id": "lab_access_card",
+      "display_name": "Ost Arcues Wing Card",
+      "category": "key",
+      "description": "Blue laminate: OST ARCUES / SUBJECT ACCESS / VJ. The magnetic stripe is worn white.",
+      "stackable": false,
+      "shape": "key",
+      "color": "3f6f86",
+      "usable": false
+    }
+  ]
+}

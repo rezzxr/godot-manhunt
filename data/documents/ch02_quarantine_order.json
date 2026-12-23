@@ -1,0 +1,17 @@
+{
+  "id": "ch02_quarantine_order",
+  "title": "Quarantine Order - External Copy",
+  "chapter": 2,
+  "type": "order",
+  "author": "Ost Arcues / M. Rizor",
+  "date": "22 OCT 2006",
+  "location": "Security post, industrial gate",
+  "evidence_weight": 2,
+  "flags": [
+    "knows_rizor_order",
+    "has_quarantine_order"
+  ],
+  "pitty_tag": "rizor_order",
+  "summary": "Rizor's order turning the neighborhood into a sealed quarantine zone.",
+  "text": "OST ARCUES - CONTAINMENT DIRECTIVE 22-B\nDISTRIBUTION: Vantage Security site leads only\n\nEffective immediately, the four blocks around St. Jude Asylum are designated a\nDepartment of Health quarantine perimeter. Vantage Security will operate all\ncheckpoints under the site lead's authority.\n\nRules of engagement:\n 1. No entry. No exit. No exceptions, including staff.\n 2. Do not engage county or state police. Refer them to the Department liaison.\n 3. Anyone leaving the facility perimeter on foot is to be observed, not\n    detained, and reported to this office only.\n 4. No photography. No media. Confiscate film, do not develop it.\n 5. If the facility's basement is compromised, do not enter. Seal it.\n\nThis directive exists to protect the public from a contaminated pharmaceutical\nevent. It also exists to protect the project's records from becoming public\nproperty before they can be reviewed. Both statements are true. I am aware of\nhow that reads.\n\n- M. RIZOR"
+}

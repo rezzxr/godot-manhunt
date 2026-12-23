@@ -1,0 +1,17 @@
+{
+  "id": "ch03_chen_stability_memo",
+  "title": "Stability Memo - Dosage Divergence",
+  "chapter": 3,
+  "type": "memo",
+  "author": "Dr. E. Chen",
+  "date": "02 OCT 2006",
+  "location": "Ost Arcues archive",
+  "evidence_weight": 2,
+  "flags": [
+    "knows_chen_role",
+    "knows_batch_diverted"
+  ],
+  "pitty_tag": "chen_memo",
+  "summary": "Chen documents a dosing divergence and quietly diverts a batch.",
+  "text": "INTERNAL MEMO - STABILITY PROTOCOL / VJ-04\n\nHost Kessler has tolerated the matrix longer than any previous subject. At day\n38 he still distinguishes his own decisions from matrix-weighted impulses in\nabout 80% of recorded choices. That number is falling.\n\nI have reduced the stabiliser schedule twice without informing the curator.\nThe official schedule is designed to keep the host docile enough for\nobservation. The reduced schedule keeps him a person. I made a clinical choice\nand then I made a filing choice, and only one of them was medicine.\n\nSeparately: Ward B at St. Jude asked for routine stabiliser stock. The curator\nauthorised release of comparison batch 409-B to cover a supply gap. I signed\nthe transfer because refusing would have stopped the trial. The batch was not\ncleared for use. The paperwork now says it was 409-A.\n\nI am writing this down because if the ward event becomes a public event, the\nsignature on that invoice will be mine and the decision was not."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ch04_matrix_map",
+  "title": "Matrix Map - Structural Summary",
+  "chapter": 4,
+  "type": "technical",
+  "author": "ViJuda calibration",
+  "date": "AUG 2006",
+  "location": "ViJuda lab archive",
+  "evidence_weight": 1,
+  "flags": [
+    "knows_matrix_structure"
+  ],
+  "pitty_tag": "matrix_map",
+  "summary": "A high-level description of the matrix architecture (fictional).",
+  "text": "VJ MATRIX - STRUCTURAL SUMMARY (NON-PROCEDURAL)\n\nThe matrix is organised as weighted behavioural clusters rather than a\nnarrative memory. It is closer to a set of reflexes wearing a voice than to a\nsecond person.\n\nCluster weighting (approx.):\n  threat triage ............. 0.31\n  movement in confined space  0.24\n  procedural tool use ....... 0.17\n  vocal instruction ......... 0.14\n  social judgement .......... 0.06\n  autobiographical recall ... 0.02\n\nThe last figure is the problem. The host keeps expecting the matrix to have a\npast. It does not. It has a posture and an opinion about doors.\n\nHost integration improves when the host argues with the matrix. It degrades\nwhen the host obeys without comment. Our working hypothesis is that the matrix\nis not trying to take control. It is trying to be useful, and it does not know\nwhere the host ends.\n\nThis is an artistic research document. It describes a fictional system."
+}

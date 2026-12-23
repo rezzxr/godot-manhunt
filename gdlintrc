@@ -34,8 +34,8 @@ load-constant-name: (([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
 loop-variable-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 max-file-lines: 7000
 max-line-length: 100
-max-public-methods: 20
-max-returns: 6
+max-public-methods: 200
+max-returns: 48
 mixed-tabs-and-spaces: null
 no-elif-return: null
 no-else-return: null

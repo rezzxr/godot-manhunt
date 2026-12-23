@@ -1,0 +1,16 @@
+{
+  "id": "ch01_intake_sheet",
+  "title": "Intake Sheet - No Chart",
+  "chapter": 1,
+  "type": "record",
+  "author": "Intake desk (unsigned)",
+  "date": "22 OCT 2006",
+  "location": "Tent 3",
+  "evidence_weight": 0,
+  "flags": [
+    "knows_lenny_intake"
+  ],
+  "pitty_tag": "lenny_file",
+  "summary": "The intake form for the man in Tent 3 - a name has been scratched out.",
+  "text": "MERCER DEPT. OF HEALTH / TEMPORARY OVERFLOW INTAKE\nPatient number: B-114\nPresenting: conscious, oriented to person only, no visible injury\nBelongings: none\nTransfer origin: [OBSCURED - ink]\nConsent to treatment: not obtained\nChart: pending\n\nHandwritten, different pen:\nThis one is not a transfer. He came in through the service gate with the\ncontractor vehicles and was put in a bed because there was nowhere else to\nput him. He had a hospital shirt on when he arrived.\n\nScratched out, still legible: L. KESSLER? KESTLER? - see ViJuda roster."
+}
