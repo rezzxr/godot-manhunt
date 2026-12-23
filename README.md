@@ -4,7 +4,7 @@ A single, walkable environment for **Godot 4.7.2 Stable, Forward+, Windows x64**
 `/CLEAN_BUILD` deliverable: one location scene plus static, Blender-authored architecture, props and
 character models. There is no stealth, AI, inventory, dialogue, combat, interaction or mission logic.
 
-![Runtime target](https://img.shields.io/badge/Godot-4.7.2%20Stable-478cbf) ![Renderer](https://img.shields.io/badge/Forward%2B-1920%C3%971080-2f6f4e)
+> **Target:** Godot 4.7.2 Stable · Forward+ · 1920 × 1080 · Windows x64
 
 ## Run it
 
