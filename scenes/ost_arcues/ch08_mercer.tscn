@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/ost_arcues/ch08_mercer.gd" id="1_level"]
-
-[node name="Ch08Mercer" type="Node3D"]
-script = ExtResource("1_level")
