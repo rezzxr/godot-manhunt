@@ -1,0 +1,1052 @@
+[gd_scene load_steps=71 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/wall_section.glb" id="res_1"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/wall_section_doorway.glb" id="res_2"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/ceiling_section.glb" id="res_3"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/floor_section.glb" id="res_4"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/asphalt_section.glb" id="res_5"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/door_frame.glb" id="res_6"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/pipe_run.glb" id="res_7"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/window_frame.glb" id="res_8"]
+
+[ext_resource type="PackedScene" path="res://assets/models/architecture/er_canopy.glb" id="res_9"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/hospital_bed.glb" id="res_10"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/metal_desk.glb" id="res_11"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/office_chair.glb" id="res_12"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/crt_monitor.glb" id="res_13"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/pc_tower.glb" id="res_14"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/keyboard.glb" id="res_15"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/cable_bundle.glb" id="res_16"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/landline_phone.glb" id="res_17"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/archive_cabinet.glb" id="res_18"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/paper_folders.glb" id="res_19"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/breaker_panel.glb" id="res_20"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/triage_tent.glb" id="res_21"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/puddle.glb" id="res_22"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/fluorescent_fixture.glb" id="res_23"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_emergency.glb" id="res_24"]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_st_jude.glb" id="res_25"]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/Lenny.glb" id="res_26"]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/Pitty.glb" id="res_27"]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/DrRizor.glb" id="res_28"]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/Guard.glb" id="res_29"]
+
+[ext_resource type="Script" path="res://scripts/viewer_controller.gd" id="res_30"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/night_ambience.wav" id="res_31"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.008, 0.011, 0.020, 1)
+sky_horizon_color = Color(0.045, 0.055, 0.070, 1)
+sky_curve = 0.18
+sky_energy_multiplier = 0.45
+ground_bottom_color = Color(0.006, 0.007, 0.009, 1)
+ground_horizon_color = Color(0.035, 0.040, 0.050, 1)
+sun_angle_max = 9.0
+
+[sub_resource type="Sky" id="NightSky"]
+sky_material = SubResource("SkyMat")
+radiance_size = 4
+process_mode = 1
+
+[sub_resource type="Environment" id="NightEnvironment"]
+background_mode = 2
+sky = SubResource("NightSky")
+background_energy_multiplier = 0.35
+ambient_light_source = 2
+ambient_light_color = Color(0.20, 0.25, 0.34, 1)
+ambient_light_energy = 0.42
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 0.95
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.1
+ssao_power = 1.6
+ssr_enabled = true
+ssr_max_steps = 36
+ssr_fade_in = 0.15
+ssr_fade_out = 3.5
+ssr_depth_tolerance = 0.4
+glow_enabled = true
+glow_intensity = 0.75
+glow_strength = 1.0
+glow_bloom = 0.12
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.16, 0.20, 0.27, 1)
+fog_light_energy = 0.55
+fog_density = 0.011
+fog_aerial_perspective = 0.45
+fog_sky_affect = 0.55
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.72, 0.78, 0.87, 1)
+volumetric_fog_emission = Color(0.004, 0.006, 0.010, 1)
+volumetric_fog_anisotropy = 0.35
+volumetric_fog_length = 52.0
+volumetric_fog_detail_spread = 1.5
+volumetric_fog_ambient_inject = 0.35
+volumetric_fog_sky_affect = 0.2
+volumetric_fog_temporal_reprojection_enabled = true
+volumetric_fog_temporal_reprojection_amount = 0.9
+
+[sub_resource type="CapsuleShape3D" id="Capsule_player"]
+radius = 0.34
+height = 1.78
+
+[sub_resource type="StandardMaterial3D" id="RainMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.58, 0.66, 0.76, 0.38)
+billboard_mode = 1
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="RainQuad"]
+material = SubResource("RainMaterial")
+size = Vector2(0.018, 0.52)
+
+[sub_resource type="ParticleProcessMaterial" id="RainProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(10, 0.5, 9)
+direction = Vector3(0, -1, 0)
+spread = 3.0
+initial_velocity_min = 11.0
+initial_velocity_max = 15.0
+gravity = Vector3(0, -12.0, 0)
+scale_min = 0.7
+scale_max = 1.35
+
+[sub_resource type="BoxShape3D" id="BoxShape_1"]
+size = Vector3(60, 0.4, 60)
+
+[sub_resource type="BoxShape3D" id="BoxShape_2"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_3"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_4"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_5"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_6"]
+size = Vector3(1.34, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_7"]
+size = Vector3(1.34, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_8"]
+size = Vector3(1.32, 0.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_9"]
+size = Vector3(0.2, 3, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape_10"]
+size = Vector3(0.2, 3, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape_11"]
+size = Vector3(20, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_12"]
+size = Vector3(0.2, 3, 5.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_13"]
+size = Vector3(0.2, 3, 21.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_14"]
+size = Vector3(0.2, 3, 17.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_15"]
+size = Vector3(0.2, 3, 9.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_16"]
+size = Vector3(4.4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_17"]
+size = Vector3(0.2, 3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_18"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_19"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_20"]
+size = Vector3(0.2, 3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_21"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_22"]
+size = Vector3(4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_23"]
+size = Vector3(1.8, 0.76, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape_24"]
+size = Vector3(1.8, 0.76, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape_25"]
+size = Vector3(1.05, 1.9, 0.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape_26"]
+size = Vector3(0.95, 0.66, 2.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape_27"]
+size = Vector3(0.95, 0.66, 2.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape_28"]
+size = Vector3(6, 2.1, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape_29"]
+size = Vector3(0.12, 2.1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_30"]
+size = Vector3(0.12, 2.1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_31"]
+size = Vector3(2.2, 2.1, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape_32"]
+size = Vector3(2.2, 2.1, 0.12)
+[node name="StJudeLocation" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("NightEnvironment")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Moon" type="DirectionalLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+rotation = Vector3(-0.82, -0.50, 0)
+light_color = Color(0.52, 0.63, 0.84, 1)
+light_energy = 0.55
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="CourtyardFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 5.200, 11.000)
+light_color = Color(0.3, 0.42, 0.62, 1)
+light_energy = 0.55
+omni_range = 22.0
+shadow_enabled = false
+
+[node name="ERCanopyWarm" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.550, 2.300)
+light_color = Color(1.0, 0.74, 0.46, 1)
+light_energy = 2.4
+omni_range = 7.0
+shadow_enabled = true
+
+[node name="EREntryFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.800, 0.200)
+light_color = Color(0.95, 0.72, 0.46, 1)
+light_energy = 0.9
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="ERSpill" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.850, 1.100)
+rotation = Vector3(-1.954769, 0.000000, 0.000000)
+light_color = Color(1.0, 0.78, 0.55, 1)
+light_energy = 3.0
+spot_range = 12.0
+spot_angle = 42.0
+shadow_enabled = false
+
+[node name="CorridorShaft" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.850, -1.200)
+rotation = Vector3(0.000000, 0.000000, 0.000000)
+light_color = Color(0.84, 0.9, 0.74, 1)
+light_energy = 1.4
+spot_range = 16.0
+spot_angle = 34.0
+shadow_enabled = false
+
+[node name="CorridorLampA" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.680, -2.500)
+light_color = Color(0.8, 0.88, 0.7, 1)
+light_energy = 1.5
+omni_range = 7.0
+shadow_enabled = true
+
+[node name="CorridorLampB" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.680, -10.000)
+light_color = Color(0.74, 0.82, 0.68, 1)
+light_energy = 1.0
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="CorridorLampC" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.680, -18.000)
+light_color = Color(0.78, 0.85, 0.7, 1)
+light_energy = 1.1
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="CorridorLampD" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.680, -26.000)
+light_color = Color(0.74, 0.8, 0.66, 1)
+light_energy = 0.9
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="CorridorEndFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.000, -27.200)
+light_color = Color(0.35, 0.42, 0.55, 1)
+light_energy = 0.35
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="CorridorFillMidA" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.650, -6.000)
+light_color = Color(0.4, 0.48, 0.6, 1)
+light_energy = 0.3
+omni_range = 4.0
+shadow_enabled = false
+
+[node name="CorridorFillMidB" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.650, -14.000)
+light_color = Color(0.4, 0.48, 0.6, 1)
+light_energy = 0.3
+omni_range = 4.0
+shadow_enabled = false
+
+[node name="CorridorFillMidC" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.650, -22.000)
+light_color = Color(0.4, 0.48, 0.6, 1)
+light_energy = 0.3
+omni_range = 4.0
+shadow_enabled = false
+
+[node name="GuardPostFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 2.450, -6.000)
+light_color = Color(0.8, 0.86, 0.72, 1)
+light_energy = 1.4
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="GuardDeskLamp" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.900, 1.350, -7.000)
+light_color = Color(1.0, 0.72, 0.44, 1)
+light_energy = 1.7
+omni_range = 4.0
+shadow_enabled = true
+
+[node name="CRTGlow" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.400, 1.050, -7.100)
+light_color = Color(0.35, 0.55, 0.42, 1)
+light_energy = 0.45
+omni_range = 2.2
+shadow_enabled = false
+
+[node name="OfficeFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 2.450, -18.000)
+light_color = Color(0.78, 0.84, 0.72, 1)
+light_energy = 0.9
+omni_range = 6.0
+shadow_enabled = false
+
+[node name="OfficeDeskLamp" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.650, 1.320, -19.000)
+light_color = Color(1.0, 0.7, 0.42, 1)
+light_energy = 1.8
+omni_range = 4.0
+shadow_enabled = true
+
+[node name="OfficeDoorFill" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.200, 2.200, -18.000)
+light_color = Color(0.7, 0.78, 0.68, 1)
+light_energy = 0.55
+omni_range = 3.5
+shadow_enabled = false
+
+[node name="TentWorkLamp" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.000, 2.150, 8.300)
+light_color = Color(1.0, 0.72, 0.43, 1)
+light_energy = 2.3
+omni_range = 6.5
+shadow_enabled = true
+
+[node name="CourtyardCornerEast" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 9.000, 3.000, 4.000)
+light_color = Color(0.4, 0.5, 0.62, 1)
+light_energy = 0.45
+omni_range = 7.0
+shadow_enabled = false
+
+[node name="CourtyardCornerWest" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -9.000, 3.000, 16.000)
+light_color = Color(0.38, 0.48, 0.6, 1)
+light_energy = 0.4
+omni_range = 7.0
+shadow_enabled = false
+
+[node name="Weather" type="Node3D" parent="."]
+
+[node name="Rain" type="GPUParticles3D" parent="Weather"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 8.500, 11.000)
+amount = 3800
+lifetime = 1.4
+preprocess = 1.0
+visibility_aabb = AABB(-11, -9, -10, 22, 18, 20)
+process_material = SubResource("RainProcess")
+draw_pass_1 = SubResource("RainQuad")
+cast_shadow = 0
+
+[node name="NightAmbience" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("res_31")
+autoplay = true
+volume_db = -11.0
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Asphalt_0_0" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 2.000)
+
+[node name="Asphalt_0_1" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 6.000)
+
+[node name="Asphalt_0_2" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 10.000)
+
+[node name="Asphalt_0_3" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 14.000)
+
+[node name="Asphalt_0_4" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 18.000)
+
+[node name="Asphalt_1_0" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 2.000)
+
+[node name="Asphalt_1_1" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 6.000)
+
+[node name="Asphalt_1_2" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 10.000)
+
+[node name="Asphalt_1_3" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 14.000)
+
+[node name="Asphalt_1_4" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 18.000)
+
+[node name="Asphalt_2_0" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 2.000)
+
+[node name="Asphalt_2_1" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 6.000)
+
+[node name="Asphalt_2_2" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 10.000)
+
+[node name="Asphalt_2_3" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 14.000)
+
+[node name="Asphalt_2_4" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 18.000)
+
+[node name="Asphalt_3_0" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 2.000)
+
+[node name="Asphalt_3_1" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 6.000)
+
+[node name="Asphalt_3_2" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 10.000)
+
+[node name="Asphalt_3_3" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 14.000)
+
+[node name="Asphalt_3_4" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 18.000)
+
+[node name="Asphalt_4_0" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 2.000)
+
+[node name="Asphalt_4_1" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 6.000)
+
+[node name="Asphalt_4_2" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 10.000)
+
+[node name="Asphalt_4_3" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 14.000)
+
+[node name="Asphalt_4_4" parent="Architecture" instance=ExtResource("res_5")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 18.000)
+
+[node name="FacadeWall_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 0.000)
+
+[node name="FacadeWall_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 0.000)
+
+[node name="FacadeWall_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 0.000)
+
+[node name="FacadeWall_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 0.000)
+
+[node name="FacadeDoorBay" parent="Architecture" instance=ExtResource("res_2")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 0.000)
+
+[node name="FacadeUpper_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 3.000, 0.000)
+
+[node name="FacadeUpper_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 3.000, 0.000)
+
+[node name="FacadeUpper_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, 0.000)
+
+[node name="FacadeUpper_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 3.000, 0.000)
+
+[node name="FacadeUpper_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 3.000, 0.000)
+
+[node name="FacadeDoorFrame" parent="Architecture" instance=ExtResource("res_6")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 0.000, 0.000, 0.020)
+
+[node name="STJudeSign" parent="Architecture" instance=ExtResource("res_25")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 0.000, 4.150, 0.150)
+
+[node name="EmergencySign" parent="Architecture" instance=ExtResource("res_24")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 0.000, 2.420, 1.420)
+
+[node name="ERCanopy" parent="Architecture" instance=ExtResource("res_9")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 0.200)
+
+[node name="FacadeWindow_0" parent="Architecture" instance=ExtResource("res_8")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -6.000, 3.620, 0.120)
+
+[node name="FacadeWindow_1" parent="Architecture" instance=ExtResource("res_8")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 6.000, 3.620, 0.120)
+
+[node name="YardWallW_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 0.000, 2.000)
+
+[node name="YardWallWUpper_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 3.000, 2.000)
+
+[node name="YardWallW_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 0.000, 6.000)
+
+[node name="YardWallWUpper_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 3.000, 6.000)
+
+[node name="YardWallW_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 0.000, 10.000)
+
+[node name="YardWallWUpper_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 3.000, 10.000)
+
+[node name="YardWallW_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 0.000, 14.000)
+
+[node name="YardWallWUpper_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 3.000, 14.000)
+
+[node name="YardWallW_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 0.000, 18.000)
+
+[node name="YardWallWUpper_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -10.000, 3.000, 18.000)
+
+[node name="YardWallE_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 0.000, 2.000)
+
+[node name="YardWallEUpper_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 3.000, 2.000)
+
+[node name="YardWallE_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 0.000, 6.000)
+
+[node name="YardWallEUpper_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 3.000, 6.000)
+
+[node name="YardWallE_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 0.000, 10.000)
+
+[node name="YardWallEUpper_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 3.000, 10.000)
+
+[node name="YardWallE_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 0.000, 14.000)
+
+[node name="YardWallEUpper_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 3.000, 14.000)
+
+[node name="YardWallE_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 0.000, 18.000)
+
+[node name="YardWallEUpper_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 10.000, 3.000, 18.000)
+
+[node name="YardBack_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 0.000, 20.000)
+
+[node name="YardBackUpper_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 3.000, 20.000)
+
+[node name="YardBack_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, 20.000)
+
+[node name="YardBackUpper_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 3.000, 20.000)
+
+[node name="YardBack_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, 20.000)
+
+[node name="YardBackUpper_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, 20.000)
+
+[node name="YardBack_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, 20.000)
+
+[node name="YardBackUpper_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 3.000, 20.000)
+
+[node name="YardBack_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 0.000, 20.000)
+
+[node name="YardBackUpper_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 3.000, 20.000)
+
+[node name="CorridorFloor_0" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -2.000)
+
+[node name="CorridorCeiling_0" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -2.000)
+
+[node name="CorridorFloor_1" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -6.000)
+
+[node name="CorridorCeiling_1" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -6.000)
+
+[node name="CorridorFloor_2" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -10.000)
+
+[node name="CorridorCeiling_2" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -10.000)
+
+[node name="CorridorFloor_3" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -14.000)
+
+[node name="CorridorCeiling_3" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -14.000)
+
+[node name="CorridorFloor_4" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -18.000)
+
+[node name="CorridorCeiling_4" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -18.000)
+
+[node name="CorridorFloor_5" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -22.000)
+
+[node name="CorridorCeiling_5" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -22.000)
+
+[node name="CorridorFloor_6" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -26.000)
+
+[node name="CorridorCeiling_6" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 3.000, -26.000)
+
+[node name="CorridorWallR_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -2.000)
+
+[node name="CorridorWallL_0" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -2.000)
+
+[node name="CorridorWallR_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -10.000)
+
+[node name="CorridorWallL_1" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -10.000)
+
+[node name="CorridorWallR_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -14.000)
+
+[node name="CorridorWallL_2" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -14.000)
+
+[node name="CorridorWallR_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -22.000)
+
+[node name="CorridorWallL_3" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -22.000)
+
+[node name="CorridorWallR_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -26.000)
+
+[node name="CorridorWallL_4" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -26.000)
+
+[node name="GuardDoorBay" parent="Architecture" instance=ExtResource("res_2")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -6.000)
+
+[node name="OfficeDoorBay" parent="Architecture" instance=ExtResource("res_2")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.000, 0.000, -18.000)
+
+[node name="GuardDoorFrame" parent="Architecture" instance=ExtResource("res_6")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.000, 0.000, -6.000)
+
+[node name="OfficeDoorFrame" parent="Architecture" instance=ExtResource("res_6")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -2.000, 0.000, -18.000)
+
+[node name="CorridorEndWall" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.000, -28.000)
+
+[node name="GuardFloor" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, -6.000)
+
+[node name="GuardCeiling" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 3.000, -6.000)
+
+[node name="GuardSideWall" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 6.000, 0.000, -6.000)
+
+[node name="GuardEndWallN" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, -4.000)
+
+[node name="GuardEndWallS" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 0.000, -8.000)
+
+[node name="OfficeFloor" parent="Architecture" instance=ExtResource("res_4")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, -18.000)
+
+[node name="OfficeCeiling" parent="Architecture" instance=ExtResource("res_3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 3.000, -18.000)
+
+[node name="OfficeSideWall" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -6.000, 0.000, -18.000)
+
+[node name="OfficeEndWallN" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, -16.000)
+
+[node name="OfficeEndWallS" parent="Architecture" instance=ExtResource("res_1")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 0.000, -20.000)
+
+[node name="PipeRun_0" parent="Architecture" instance=ExtResource("res_7")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 0.000, 0.000, -4.000)
+
+[node name="PipeRun_1" parent="Architecture" instance=ExtResource("res_7")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 0.000, 0.000, -12.000)
+
+[node name="PipeRun_2" parent="Architecture" instance=ExtResource("res_7")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 0.000, 0.000, -20.000)
+
+[node name="PipeRun_3" parent="Architecture" instance=ExtResource("res_7")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 0.000, 0.000, -26.000)
+
+[node name="BreakerPanel" parent="Architecture" instance=ExtResource("res_20")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 1.860, 1.050, -12.000)
+
+[node name="CorridorFixture_0" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.880, -2.500)
+
+[node name="CorridorFixture_1" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.880, -10.000)
+
+[node name="CorridorFixture_2" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.880, -18.000)
+
+[node name="CorridorFixture_3" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.880, -25.500)
+
+[node name="GuardFixture" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 2.880, -6.000)
+
+[node name="OfficeFixture" parent="Architecture" instance=ExtResource("res_23")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 2.880, -18.000)
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="TriageTent" parent="Props" instance=ExtResource("res_21")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.000, 0.000, 8.000)
+
+[node name="CourtyardBed" parent="Props" instance=ExtResource("res_10")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 6.300, 0.000, 8.700)
+
+[node name="CorridorBed" parent="Props" instance=ExtResource("res_10")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.200, 0.000, -3.700)
+
+[node name="GuardDesk" parent="Props" instance=ExtResource("res_11")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 4.400, 0.000, -7.250)
+
+[node name="GuardChair" parent="Props" instance=ExtResource("res_12")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.350, 0.000, -6.350)
+
+[node name="GuardCRT_A" parent="Props" instance=ExtResource("res_13")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 4.000, 0.770, -7.250)
+
+[node name="GuardCRT_B" parent="Props" instance=ExtResource("res_13")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 4.820, 0.770, -7.250)
+
+[node name="GuardPC" parent="Props" instance=ExtResource("res_14")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.550, 0.000, -7.350)
+
+[node name="GuardKeyboard" parent="Props" instance=ExtResource("res_15")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 4.400, 0.770, -6.900)
+
+[node name="GuardCables" parent="Props" instance=ExtResource("res_16")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 4.200, 0.000, -6.900)
+
+[node name="GuardPhone" parent="Props" instance=ExtResource("res_17")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.000, 0.770, -6.900)
+
+[node name="OfficeDesk" parent="Props" instance=ExtResource("res_11")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -4.200, 0.000, -19.200)
+
+[node name="OfficeChair" parent="Props" instance=ExtResource("res_12")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.300, 0.000, -18.350)
+
+[node name="OfficeCRT" parent="Props" instance=ExtResource("res_13")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -4.650, 0.770, -19.200)
+
+[node name="OfficePC" parent="Props" instance=ExtResource("res_14")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -5.100, 0.000, -19.450)
+
+[node name="OfficeKeyboard" parent="Props" instance=ExtResource("res_15")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -4.650, 0.770, -18.800)
+
+[node name="OfficePhone" parent="Props" instance=ExtResource("res_17")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.650, 0.770, -19.050)
+
+[node name="OfficeFolders" parent="Props" instance=ExtResource("res_19")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.850, 0.770, -19.450)
+
+[node name="OfficeArchive" parent="Props" instance=ExtResource("res_18")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -5.550, 0.000, -19.400)
+
+[node name="ArchiveFolders" parent="Props" instance=ExtResource("res_19")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -5.550, 1.880, -19.400)
+
+[node name="OfficeCables" parent="Props" instance=ExtResource("res_16")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -4.400, 0.000, -18.900)
+
+[node name="Puddle_0" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(0.939693, 0, -0.342020, 0, 1, 0, 0.342020, 0, 0.939693, -3.500, 0.004, 4.500)
+
+[node name="Puddle_1" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(0.342020, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.342020, 2.200, 0.004, 13.000)
+
+[node name="Puddle_2" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(-0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, -0.766044, -6.500, 0.004, 15.500)
+
+[node name="Puddle_3" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(0.500000, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.500000, 7.200, 0.004, 5.400)
+
+[node name="Puddle_4" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(-0.342020, 0, 0.939693, 0, 1, 0, -0.939693, 0, -0.342020, 0.200, 0.004, 17.500)
+
+[node name="Puddle_5" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(-0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, -0.173648, 5.000, 0.004, 11.800)
+
+[node name="Puddle_6" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(0.866025, 0, -0.500000, 0, 1, 0, 0.500000, 0, 0.866025, -1.500, 0.004, 8.000)
+
+[node name="Puddle_7" parent="Props" instance=ExtResource("res_22")]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 8.000, 0.004, 17.000)
+
+[node name="Characters" type="Node3D" parent="."]
+
+[node name="Guard_ER" parent="Characters" instance=ExtResource("res_29")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 1.550, 0.000, 1.700)
+
+[node name="Guard_Corridor" parent="Characters" instance=ExtResource("res_29")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -1.250, 0.000, -11.300)
+
+[node name="Guard_Post" parent="Characters" instance=ExtResource("res_29")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 2.850, 0.000, -7.000)
+
+[node name="Lenny" parent="Characters" instance=ExtResource("res_26")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -1.150, 0.000, -17.700)
+
+[node name="Pitty" parent="Characters" instance=ExtResource("res_27")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -3.150, 0.000, -17.200)
+
+[node name="Dr_Rizor" parent="Characters" instance=ExtResource("res_28")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -5.350, 0.000, -18.000)
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Ground" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, -0.200, 5.000)
+shape = SubResource("BoxShape_1")
+
+[node name="FacadeWall_0" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -8.000, 1.500, 0.000)
+shape = SubResource("BoxShape_2")
+
+[node name="FacadeWall_1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 1.500, 0.000)
+shape = SubResource("BoxShape_3")
+
+[node name="FacadeWall_2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 1.500, 0.000)
+shape = SubResource("BoxShape_4")
+
+[node name="FacadeWall_3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 1.500, 0.000)
+shape = SubResource("BoxShape_5")
+
+[node name="FacadeDoorLeft" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.330, 1.500, 0.000)
+shape = SubResource("BoxShape_6")
+
+[node name="FacadeDoorRight" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 1.330, 1.500, 0.000)
+shape = SubResource("BoxShape_7")
+
+[node name="FacadeLintel" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 2.700, 0.000)
+shape = SubResource("BoxShape_8")
+
+[node name="YardWallW" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -10.000, 1.500, 10.000)
+shape = SubResource("BoxShape_9")
+
+[node name="YardWallE" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.000, 1.500, 10.000)
+shape = SubResource("BoxShape_10")
+
+[node name="YardWallBack" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.500, 20.000)
+shape = SubResource("BoxShape_11")
+
+[node name="CorridorWallR_A" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 2.000, 1.500, -2.670)
+shape = SubResource("BoxShape_12")
+
+[node name="CorridorWallR_B" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 2.000, 1.500, -17.330)
+shape = SubResource("BoxShape_13")
+
+[node name="CorridorWallL_A" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.000, 1.500, -8.670)
+shape = SubResource("BoxShape_14")
+
+[node name="CorridorWallL_B" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.000, 1.500, -23.330)
+shape = SubResource("BoxShape_15")
+
+[node name="CorridorEnd" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.500, -28.000)
+shape = SubResource("BoxShape_16")
+
+[node name="GuardSideWall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 6.000, 1.500, -6.000)
+shape = SubResource("BoxShape_17")
+
+[node name="GuardEndWallN" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 1.500, -4.000)
+shape = SubResource("BoxShape_18")
+
+[node name="GuardEndWallS" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.000, 1.500, -8.000)
+shape = SubResource("BoxShape_19")
+
+[node name="OfficeSideWall" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -6.000, 1.500, -18.000)
+shape = SubResource("BoxShape_20")
+
+[node name="OfficeEndWallN" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 1.500, -16.000)
+shape = SubResource("BoxShape_21")
+
+[node name="OfficeEndWallS" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.000, 1.500, -20.000)
+shape = SubResource("BoxShape_22")
+
+[node name="GuardDeskBody" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.400, 0.380, -7.250)
+shape = SubResource("BoxShape_23")
+
+[node name="OfficeDeskBody" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -4.200, 0.380, -19.200)
+shape = SubResource("BoxShape_24")
+
+[node name="OfficeArchiveBody" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -5.550, 0.950, -19.400)
+shape = SubResource("BoxShape_25")
+
+[node name="CorridorBedBody" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.200, 0.330, -3.700)
+shape = SubResource("BoxShape_26")
+
+[node name="TentBedBody" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 6.300, 0.330, 8.700)
+shape = SubResource("BoxShape_27")
+
+[node name="TentBack" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.000, 1.000, 6.000)
+shape = SubResource("BoxShape_28")
+
+[node name="TentSideW" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 2.000, 1.000, 8.000)
+shape = SubResource("BoxShape_29")
+
+[node name="TentSideE" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 8.000, 1.000, 8.000)
+shape = SubResource("BoxShape_30")
+
+[node name="TentFrontW" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.100, 1.000, 10.000)
+shape = SubResource("BoxShape_31")
+
+[node name="TentFrontE" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 6.900, 1.000, 10.000)
+shape = SubResource("BoxShape_32")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.030, 17.000)
+script = ExtResource("res_30")
+floor_max_angle = 0.7854
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 0.890, 0.000)
+shape = SubResource("Capsule_player")
+
+[node name="Head" type="Node3D" parent="Player"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.000, 1.630, 0.000)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 72.0
+near = 0.05
+far = 180.0

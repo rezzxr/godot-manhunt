@@ -1,0 +1,39 @@
+; Mercer Syndrome: St. Jude Asylum
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="Mercer Syndrome: St. Jude Asylum"
+run/main_scene="res://scenes/st_jude_location.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://assets/icons/icon.svg"
+boot_splash/bg_color=Color(0.008, 0.010, 0.014, 1)
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="disabled"
+
+[physics]
+
+3d/default_gravity=18.0
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/screen_space_aa=1
+environment/defaults/default_clear_color=Color(0.008, 0.010, 0.014, 1)
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
